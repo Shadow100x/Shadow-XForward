@@ -1,20 +1,15 @@
-# Don't Remove Credit Tg - @VJ_Botz
-# Subscribe YouTube Channel For Amazing Bot https://youtube.com/@Tech_VJ
-# Ask Doubt on telegram @KingVJ01
+# Shadow XForward | 𝙇𝙤𝙧𝙙 𝙎𝙝𝙖𝙙𝙤𝙬
+# GitHub: https://github.com/Shadow100x
 
 import asyncio, logging
 from config import Config
-from pyrogram import Client as VJ, idle
+from pyrogram import Client as Shadow, idle
 from typing import Union, Optional, AsyncGenerator
 from logging.handlers import RotatingFileHandler
 from plugins.regix import restart_forwards
 
-# Don't Remove Credit Tg - @VJ_Botz
-# Subscribe YouTube Channel For Amazing Bot https://youtube.com/@Tech_VJ
-# Ask Doubt on telegram @KingVJ01
-
 if __name__ == "__main__":
-    VJBot = VJ(
+    ShadowBot = Shadow(
         "Shadow-XForward",
         bot_token=Config.BOT_TOKEN,
         api_id=Config.API_ID,
@@ -62,14 +57,11 @@ if __name__ == "__main__":
                 current += 1
                
     async def main():
-        await VJBot.start()
-        bot_info  = await VJBot.get_me()
-        await restart_forwards(VJBot)
+        await ShadowBot.start()
+        bot_info  = await ShadowBot.get_me()
+        await restart_forwards(ShadowBot)
         print("Bot Started.")
         await idle()
 
     asyncio.get_event_loop().run_until_complete(main())
 
-# Don't Remove Credit Tg - @VJ_Botz
-# Subscribe YouTube Channel For Amazing Bot https://youtube.com/@Tech_VJ
-# Ask Doubt on telegram @KingVJ01

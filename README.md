@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/Pyrofork-MTProto-6A0DAD?style=for-the-badge&logo=telegram&logoColor=white" alt="Pyrofork"><br>
   <img src="https://img.shields.io/badge/Docker-Ready-9D174D?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"><br>
   <img src="https://img.shields.io/badge/MongoDB-Database-0F766E?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB"><br>
-  <img src="https://img.shields.io/badge/License-MPL%202.0-B45309?style=for-the-badge" alt="License">
+  <img src="https://img.shields.io/badge/License-MIT-B45309?style=for-the-badge" alt="License">
 </p>
 
 <p align="center"><a href="http://t.me/ShadowXForwardBot"><img src="https://img.shields.io/badge/Demo%20Bot-Telegram-E5484D?style=for-the-badge&logo=telegram&logoColor=white" alt="Demo Bot"></a></p>
@@ -60,6 +60,7 @@ docker run --env-file .env -p 8000:8000 shadow-xforward
 | Command | Description | Access |
 | :--- | :--- | :---: |
 | `/start` | Check that the bot is alive | Everyone |
+| `/help` | Show all commands | Everyone |
 | `/forward` | Forward messages | Everyone |
 | `/unequify` | Delete duplicate media in chats | Everyone |
 | `/settings` | Configure your settings | Everyone |
@@ -73,7 +74,7 @@ docker run --env-file .env -p 8000:8000 shadow-xforward
 
 ## 📜 License & Credits
 
-- Licensed under the [Mozilla Public License 2.0](LICENCE).
+- Licensed under the [MIT License](LICENCE).
 - GitHub: [Shadow100x](https://github.com/Shadow100x)
 
 <p align="center">

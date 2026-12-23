@@ -12,11 +12,15 @@ class  Script(object):
 
 <u>**📚 Available commands:**</u>
 <b>⏣ __/start - check I'm alive__ 
+⏣ __/help - show this help message__
 ⏣ __/forward - forward messages__
 ⏣ __/settings - configure your settings__
-⏣ __ /unequify - delete duplicate media messages in chats__
-⏣ __ /stop - stop your ongoing tasks__
-⏣ __ /reset - reset your settings__</b>
+⏣ __/unequify - delete duplicate media messages in chats__
+⏣ __/stop - stop your ongoing tasks__
+⏣ __/reset - reset your settings__
+⏣ __/restart - restart the server (owner only)__
+⏣ __/resetall - reset settings of all users (owner only)__
+⏣ __/broadcast - reply to a message to send it to all users (owner only)__</b>
 
 <b><u>💢 Features:</b></u>
 <b>► __Forward message from public channel to your channel without admin permission. if the channel is private need admin permission, if you can't give admin permission then use userbot, but in userbot there is a chance to get your account ban so use fake account__
@@ -31,16 +35,14 @@ class  Script(object):
 ► __add atleast one to channel__ `(your bot/userbot must be admin in there)`
 ► __You can add chats or bots by using /settings__
 ► __if the **From Channel** is private your userbot must be member in there or your bot must need admin permission in there also__
-► __Then use /forward to forward messages__
-
-► ʜᴏᴡ ᴛᴏ ᴜsᴇ ᴍᴇ [ᴛᴜᴛᴏʀɪᴀʟ ᴠɪᴅᴇᴏ](https://youtu.be/wO1FE-lf35I)</b>"""
+► __Then use /forward to forward messages__</b>"""
   
   ABOUT_TXT = """<b>
 ╔════❰ sʜᴀᴅᴏᴡ xғᴏʀᴡᴀʀᴅ ❱═❍⊱❁۪۪
 ║╭━━━━━━━━━━━━━━━➣
 ║┣⪼📃ʙᴏᴛ : [Sʜᴀᴅᴏᴡ XFᴏʀᴡᴀʀᴅ](https://t.me/ShadowXForwardBot)
-║┣⪼👦Cʀᴇᴀᴛᴏʀ : [Kɪɴɢ VJ 👑](https://t.me/kingvj01)
-║┣⪼🤖Uᴘᴅᴀᴛᴇ : [VJ Bᴏᴛᴢ](https://t.me/vj_botz)
+║┣⪼👦Cʀᴇᴀᴛᴏʀ : [𝙇𝙤𝙧𝙙 𝙎𝙝𝙖𝙙𝙤𝙬 👑](https://t.me/LordShadow10x)
+║┣⪼🤖Uᴘᴅᴀᴛᴇ : [CineVerse Updates](https://t.me/CineVerseUpdates10x)
 ║┣⪼📡Hᴏsᴛᴇᴅ ᴏɴ : Sᴜᴘᴇʀ Fᴀsᴛ
 ║┣⪼🗣️Lᴀɴɢᴜᴀɢᴇ : Pʏᴛʜᴏɴ3
 ║┣⪼📚Lɪʙʀᴀʀʏ : Pʏʀᴏɢʀᴀᴍ Gᴀᴛʜᴇʀ 2.11.0 
@@ -72,9 +74,9 @@ class  Script(object):
   TEXT = """
 ╔════❰ ғᴏʀᴡᴀʀᴅ sᴛᴀᴛᴜs  ❱═❍⊱❁۪۪
 ║╭━━━━━━━━━━━━━━━➣
-║┣⪼<b>🕵 ғᴇᴄʜᴇᴅ Msɢ :</b> <code>{}</code>
+║┣⪼<b>🕵 ғᴇᴛᴄʜᴇᴅ Msɢ :</b> <code>{}</code>
 ║┃
-║┣⪼<b>✅ sᴜᴄᴄᴇғᴜʟʟʏ Fᴡᴅ :</b> <code>{}</code>
+║┣⪼<b>✅ sᴜᴄᴄᴇssғᴜʟʟʏ Fᴡᴅ :</b> <code>{}</code>
 ║┃
 ║┣⪼<b>👥 ᴅᴜᴘʟɪᴄᴀᴛᴇ Msɢ :</b> <code>{}</code>
 ║┃
@@ -90,6 +92,13 @@ class  Script(object):
 ║╰━━━━━━━━━━━━━━━➣ 
 ╚════❰ {} ❱══❍⊱❁۪۪
 """
+  PROGRESS = """📊 ᴘᴇʀᴄᴇɴᴛᴀɢᴇ: {0} %
+🕵 ғᴇᴛᴄʜᴇᴅ: {1}
+✅ ғᴏʀᴡᴀʀᴅᴇᴅ: {2}
+⏳ ʀᴇᴍᴀɪɴɪɴɢ: {3}
+🔁 sᴛᴀᴛᴜs: {4}
+⏰ ᴛɪᴍᴇ ʟᴇғᴛ: {5}
+⌛ ʀᴜɴɴɪɴɢ: {6}"""
   DUPLICATE_TEXT = """
 ╔════❰ ᴜɴᴇǫᴜɪғʏ sᴛᴀᴛᴜs ❱═❍⊱❁۪۪
 ║╭━━━━━━━━━━━━━━━➣
