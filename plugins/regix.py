@@ -39,7 +39,7 @@ async def pub_(bot, message):
     i = sts.get(full=True)
     if i.TO in temp.IS_FRWD_CHAT:
       return await message.answer("In Target chat a task is progressing. please wait until task complete", show_alert=True)
-    m = await msg_edit(message.message, "<code>verifying your data's, please wait.</code>")
+    m = await msg_edit(message.message, "<code>Verifying your data, please wait...</code>")
     _bot, caption, forward_tag, datas, protect, button = await sts.get_data(user)
     filter = datas['filters']
     max_size = datas['max_size']
@@ -99,6 +99,7 @@ async def pub_(bot, message):
     sleep = 1 if _bot['is_bot'] else 10
     # userbot without custom caption/button can send batches with the label hidden
     batch = forward_tag or (not _bot['is_bot'] and not caption and not button)
+    batch_size = (await db.get_configs(user)).get('batch_size') or Config.BATCH_SIZE
     await msg_edit(m, "<code>processing...</code>") 
     temp.IS_FRWD_CHAT.append(i.TO)
     temp.lock[user] = locked = True
@@ -146,7 +147,7 @@ async def pub_(bot, message):
                 if batch:
                    MSG.append(message.id)
                    sts.data[sts.id]['pending'] = True
-                   if len(MSG) >= 100:
+                   if len(MSG) >= batch_size:
                       await send_batch(user, client, MSG, m, sts, protect, not forward_tag)
                       MSG = []
                 else:
@@ -498,6 +499,7 @@ async def restart_pending_forwads(bot, user):
     sleep = 1 if _bot['is_bot'] else 10
     # userbot without custom caption/button can send batches with the label hidden
     batch = forward_tag or (not _bot['is_bot'] and not caption and not button)
+    batch_size = (await db.get_configs(user)).get('batch_size') or Config.BATCH_SIZE
     #await msg_edit(m, "<code>processing...</code>") 
     temp.IS_FRWD_CHAT.append(i.TO)
     temp.lock[user] = locked = True
@@ -550,7 +552,7 @@ async def restart_pending_forwads(bot, user):
                 if batch:
                    MSG.append(message.id)
                    sts.data[sts.id]['pending'] = True
-                   if len(MSG) >= 100:
+                   if len(MSG) >= batch_size:
                       await send_batch(user, client, MSG, m, sts, protect, not forward_tag)
                       MSG = []
                 else:

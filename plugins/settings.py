@@ -4,6 +4,8 @@
 import asyncio 
 from database import Db, db
 from script import Script
+from config import Config
+from pyrogram.errors import MessageNotModified
 from pyrogram import Client, filters
 from .test import get_configs, update_configs, CLIENT, parse_buttons
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
@@ -448,6 +450,19 @@ async def settings_query(bot, query):
                       callback_data="settings#get_keyword")])
     await query.message.edit_text(text="**successfully deleted All Keywords**",
                                    reply_markup=InlineKeyboardMarkup(buttons))
+  elif type=="batch" or type.startswith("setbatch"):
+    if type.startswith("setbatch"):
+       await update_configs(user_id, 'batch_size', int(type.split('-')[1]))
+    current = (await get_configs(user_id)).get('batch_size') or Config.BATCH_SIZE
+    sizes = [InlineKeyboardButton(f"{'✅ ' if n == current else ''}{n}", callback_data=f'settings#setbatch-{n}') for n in (10, 25, 50, 75, 100)]
+    markup = InlineKeyboardMarkup([sizes[:3], sizes[3:], [InlineKeyboardButton('⫷ Bᴀᴄᴋ', callback_data='settings#main')]])
+    try:
+       await query.message.edit_text(
+         f"<b><u>📦 BATCH SIZE</u></b>\n\n<b>Number of messages forwarded together in one batch.\nCurrent:</b> <code>{current}</code>",
+         reply_markup=markup)
+    except MessageNotModified:
+       await query.answer()
+
   elif type.startswith("alert"):
     alert = type.split('_')[1]
     await query.answer(alert, show_alert=True)
@@ -486,6 +501,9 @@ def main_buttons():
                     callback_data=f'settings#filters'),
        InlineKeyboardButton('🗃 MᴏɴɢᴏDB',
                     callback_data=f'settings#database')
+       ],[
+       InlineKeyboardButton('📦 Bᴀᴛᴄʜ Sɪᴢᴇ',
+                    callback_data=f'settings#batch')
        ],[
        InlineKeyboardButton('Exᴛʀᴀ Sᴇᴛᴛɪɴɢs 🧪',
                     callback_data=f'settings#extra')

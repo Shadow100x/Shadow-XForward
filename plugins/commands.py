@@ -42,15 +42,8 @@ async def start(client, message):
 
 @Client.on_message(filters.private & filters.command(['help']))
 async def help_command(client, message):
-    buttons = [[
-        InlineKeyboardButton('🤔 ʜᴏᴡ ᴛᴏ ᴜsᴇ ᴍᴇ ❓', callback_data='how_to_use')
-    ],[
-        InlineKeyboardButton('Aʙᴏᴜᴛ ✨️', callback_data='about'),
-        InlineKeyboardButton('⚙ Sᴇᴛᴛɪɴɢs', callback_data='settings#main')
-    ],[
-        InlineKeyboardButton('• back', callback_data='back')
-    ]]
-    await message.reply_text(text=Script.HELP_TXT, reply_markup=InlineKeyboardMarkup(buttons))
+    await message.reply_text(text=Script.COMMANDS_TXT)
+
 
 @Client.on_message(filters.private & filters.command(['restart']) & filters.user(Config.BOT_OWNER))
 async def restart(client, message):
