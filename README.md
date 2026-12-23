@@ -1,0 +1,81 @@
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:22015C,50:871F50,100:F44043&height=200&section=header&text=Shadow%20XForward&fontSize=46&fontColor=FFFFFF&fontAlignY=40&desc=Telegram%20Message%20Forwarding%20Bot&descAlignY=62&descAlign=50" width="100%" alt="Shadow XForward"/>
+  <img src="https://readme-typing-svg.demolab.com?font=Poppins&weight=600&size=22&duration=3000&pause=800&color=20B2AA&center=true&vCenter=true&width=420&height=30&lines=Batches+of+100;No+%22Forwarded+from%22+label;Resumes+after+restart" alt="Batches of 100, no forwarded label, resumes after restart"/>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10-4B0082?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/Pyrofork-MTProto-6A0DAD?style=for-the-badge&logo=telegram&logoColor=white" alt="Pyrofork">
+  <img src="https://img.shields.io/badge/Docker-Ready-9D174D?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/MongoDB-Database-0F766E?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB">
+  <img src="https://img.shields.io/badge/License-MPL%202.0-B45309?style=for-the-badge" alt="License">
+</p>
+
+<p align="center"><a href="http://t.me/ShadowXForwardBot"><img src="https://img.shields.io/badge/Demo%20Bot-Telegram-E5484D?style=for-the-badge&logo=telegram&logoColor=white" alt="Demo Bot"></a></p>
+
+---
+
+## 📌 Features
+
+| 🚀 Forwarding | 🧹 Filtering | ⚙️ Management |
+| :--- | :--- | :--- |
+| 🤖 **Public forwarding** (bot) | ♻️ **Skip duplicates** | 📝 **Custom caption** |
+| 👤 **Private forwarding** (userbot) | 📂 **Message type filters** | 🔘 **Custom buttons** |
+| 🔄 **Auto-resume** after restart | 📏 **Extension, keyword and size filters** | 📢 **Broadcast** |
+
+---
+
+## 🚀 Run
+
+Set the environment variables below first (for Docker, put them in a `.env` file).
+
+```bash
+# Local
+pip install -r requirements.txt
+python3 main.py
+
+# Docker
+docker build -t shadow-xforward .
+docker run --env-file .env -p 8000:8000 shadow-xforward
+```
+
+---
+
+## 🔑 Environment Variables
+
+| Variable | Required | Description |
+| :--- | :---: | :--- |
+| `API_ID` | Yes | API ID from [my.telegram.org](https://my.telegram.org) |
+| `API_HASH` | Yes | API hash from [my.telegram.org](https://my.telegram.org) |
+| `BOT_TOKEN` | Yes | Token from [@BotFather](https://t.me/BotFather) |
+| `BOT_OWNER` | Yes | Telegram user ID of the owner |
+| `DATABASE_URI` | Yes | MongoDB connection string |
+| `DATABASE_NAME` | No | Database name |
+| `BATCH_DELAY` | No | Seconds between batches (default `3`) |
+
+---
+
+## 🎮 Commands
+
+| Command | Description | Access |
+| :--- | :--- | :---: |
+| `/start` | Check that the bot is alive | Everyone |
+| `/forward` | Forward messages | Everyone |
+| `/unequify` | Delete duplicate media in chats | Everyone |
+| `/settings` | Configure your settings | Everyone |
+| `/stop` | Stop your ongoing task | Everyone |
+| `/reset` | Reset your settings | Everyone |
+| `/restart` | Restart the server | Owner |
+| `/resetall` | Reset all users' settings | Owner |
+| `/broadcast` | Message all bot users | Owner |
+
+---
+
+## 📜 License & Credits
+
+- Licensed under the [Mozilla Public License 2.0](LICENCE).
+- GitHub: [Shadow100x](https://github.com/Shadow100x)
+
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:22015C,50:871F50,100:F44043&height=100&section=footer" width="100%" alt="Footer"/>
+</p>
