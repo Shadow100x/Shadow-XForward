@@ -102,8 +102,14 @@ async def pub_(bot, message):
     sts.add(time=True)
     sleep = 1 if _bot['is_bot'] else 10
     # userbot without custom caption/button can send batches with the label hidden
-    batch = forward_tag or (not _bot['is_bot'] and not caption and not button)
-    batch_size = start_timing(sts, await db.get_configs(user), batch, sleep)
+    configs = await db.get_configs(user)
+    # userbot without custom caption/button sends batches with the label hidden;
+    # size 1 copies one file at a time, like the first version of the bot
+    batch = forward_tag or (not _bot['is_bot'] and not caption and not button
+                            and (configs.get('batch_size') or Config.BATCH_SIZE) > 1)
+    if not batch and not _bot['is_bot']:
+       sleep = configs.get('batch_delay') or Config.BATCH_DELAY
+    batch_size = start_timing(sts, configs, batch, sleep)
     await msg_edit(m, "<code>Processing...</code>") 
     temp.IS_FRWD_CHAT.append(i.TO)
     temp.lock[user] = locked = True
@@ -336,7 +342,7 @@ async def edit(user, msg, title, status, sts):
 def control_row(user):
    toggle = (InlineKeyboardButton('▶️ ʀᴇsᴜᴍᴇ', 'resume_frwd') if temp.PAUSE.get(user)
              else InlineKeyboardButton('⏸ ᴘᴀᴜsᴇ', 'pause_frwd'))
-   return [toggle, InlineKeyboardButton('• ᴄᴀɴᴄᴇʟ', 'terminate_frwd')]
+   return [toggle, InlineKeyboardButton('✖️ ᴄᴀɴᴄᴇʟ', 'terminate_frwd')]
 
 async def set_pause(user, paused):
    """Returns False when there is no running task."""
@@ -598,8 +604,14 @@ async def restart_pending_forwads(bot, user):
     sts.add(time=True, start_time=start)
     sleep = 1 if _bot['is_bot'] else 10
     # userbot without custom caption/button can send batches with the label hidden
-    batch = forward_tag or (not _bot['is_bot'] and not caption and not button)
-    batch_size = start_timing(sts, await db.get_configs(user), batch, sleep)
+    configs = await db.get_configs(user)
+    # userbot without custom caption/button sends batches with the label hidden;
+    # size 1 copies one file at a time, like the first version of the bot
+    batch = forward_tag or (not _bot['is_bot'] and not caption and not button
+                            and (configs.get('batch_size') or Config.BATCH_SIZE) > 1)
+    if not batch and not _bot['is_bot']:
+       sleep = configs.get('batch_delay') or Config.BATCH_DELAY
+    batch_size = start_timing(sts, configs, batch, sleep)
     #await msg_edit(m, "<code>Processing...</code>") 
     temp.IS_FRWD_CHAT.append(i.TO)
     temp.lock[user] = locked = True

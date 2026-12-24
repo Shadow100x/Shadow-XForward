@@ -20,7 +20,7 @@ COMPLETED_BTN = InlineKeyboardMarkup(
     InlineKeyboardButton('💠 ᴜᴘᴅᴀᴛᴇ ᴄʜᴀɴɴᴇʟ 💠', url='https://t.me/CineVerseUpdates10x')
   ]]
 )
-CANCEL_BTN = InlineKeyboardMarkup([[InlineKeyboardButton('• ᴄᴀɴᴄᴇʟ', 'terminate_frwd')]])
+CANCEL_BTN = InlineKeyboardMarkup([[InlineKeyboardButton('✖️ ᴄᴀɴᴄᴇʟ', 'terminate_frwd')]])
 
 def encode_file_id(s: bytes) -> str:
     r = b""
