@@ -16,6 +16,8 @@ class  Script(object):
 ⏣ __/forward - forward messages__
 ⏣ __/settings - configure your settings__
 ⏣ __/unequify - delete duplicate media in chats__
+⏣ __/pause - pause your ongoing task__
+⏣ __/resume - resume a paused task__
 ⏣ __/stop - stop your ongoing task__
 ⏣ __/reset - reset your settings__
 ⏣ __/restart - restart the server (owner only)__
@@ -41,6 +43,8 @@ class  Script(object):
 ⏣ __/forward - forward messages__
 ⏣ __/settings - configure your settings__
 ⏣ __/unequify - delete duplicate media in chats__
+⏣ __/pause - pause your ongoing task__
+⏣ __/resume - resume a paused task__
 ⏣ __/stop - stop your ongoing task__
 ⏣ __/reset - reset your settings__
 ⏣ __/restart - restart the server (owner only)__

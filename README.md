@@ -63,6 +63,8 @@ docker run --env-file .env -p 8000:8000 shadow-xforward
 | `/forward` | Forward messages | Everyone |
 | `/unequify` | Delete duplicate media in chats | Everyone |
 | `/settings` | Configure your settings | Everyone |
+| `/pause` | Pause your ongoing task | Everyone |
+| `/resume` | Resume a paused task | Everyone |
 | `/stop` | Stop your ongoing task | Everyone |
 | `/reset` | Reset your settings | Everyone |
 | `/restart` | Restart the server | Owner |

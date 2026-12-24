@@ -207,6 +207,9 @@ class Db:
             return user.get('details', defult)
         return defult
    
+    async def set_paused(self, user_id, paused):
+        await self.nfy.update_one({'user_id': int(user_id)}, {'$set': {'details.paused': paused}})
+
     async def update_forward(self, user_id, details):
         await self.nfy.update_one({'user_id': user_id}, {'$set': {'details': details}})
         

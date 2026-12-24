@@ -458,7 +458,7 @@ async def settings_query(bot, query):
     if type.startswith("setbatch"):
        await update_configs(user_id, 'batch_size', int(type.split('-')[1]))
     current = (await get_configs(user_id)).get('batch_size') or Config.BATCH_SIZE
-    sizes = [InlineKeyboardButton(f"{'✅ ' if n == current else ''}{n}", callback_data=f'settings#setbatch-{n}') for n in (10, 25, 50, 75, 100)]
+    sizes = [InlineKeyboardButton(f"{'✅ ' if n == current else ''}{n}", callback_data=f'settings#setbatch-{n}') for n in (1, 10, 25, 50, 75, 100)]
     markup = InlineKeyboardMarkup([sizes[:3], sizes[3:], [InlineKeyboardButton('⫷ Bᴀᴄᴋ', callback_data='settings#main')]])
     try:
        await query.message.edit_text(

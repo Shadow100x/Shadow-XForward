@@ -177,7 +177,7 @@ async def iter_messages(
     limit: int,
     offset: int = 0,
     filters: dict = None,
-    max_size: int = None,
+    max_size: int = None, wait=asyncio.sleep
 ) -> Optional[AsyncGenerator["types.Message", None]]:
         current = offset
         dup_files = []
@@ -189,7 +189,7 @@ async def iter_messages(
             try:
                 messages = await self.get_messages(chat_id, list(range(current, current + new_diff + 1)))
             except FloodWait as e:
-                await asyncio.sleep(e.value)
+                await wait(e.value)
                 continue
             for message in messages:
                 if any(getattr(message, media_type, False) for media_type in filters):

@@ -25,10 +25,14 @@ logger.setLevel(logging.INFO)
 TEXT = Script.TEXT
 PROGRESS = Script.PROGRESS
 
+class Stopped(Exception):
+    """Raised when the user cancels, even in the middle of a wait."""
+
 @Client.on_callback_query(filters.regex(r'^start_public'))
 async def pub_(bot, message):
     user = message.from_user.id
     temp.CANCEL[user] = False
+    temp.PAUSE[user] = False
     frwd_id = message.data.split("_")[2]
     if temp.lock.get(user) and str(temp.lock.get(user))=="True":
       return await message.answer("Please wait until the previous task is complete.", show_alert=True)
@@ -109,12 +113,13 @@ async def pub_(bot, message):
           MSG = []
           pling=0
           await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', 5, sts)
-          async for message in iter_messages(client, chat_id=sts.get("FROM"), limit=sts.get("limit"), offset=sts.get("skip"), filters=filter, max_size=max_size):
+          async for message in iter_messages(client, chat_id=sts.get("FROM"), limit=sts.get("limit"), offset=sts.get("skip"), filters=filter, max_size=max_size, wait=source_wait(user, m, sts)):
                 if await is_cancelled(client, user, m, sts):
                    if user_have_db:
                       await user_db.drop_all()
                       await user_db.close()
                    return
+                await hold(user, m, sts)
                 if pling %100 == 0: 
                    await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', 5, sts)
                 pling += 1
@@ -155,9 +160,17 @@ async def pub_(bot, message):
                    details = {"msg_id": message.id, "media": media(message), "caption": new_caption, 'button': button, "protect": protect}
                    await copy(user, client, details, m, sts)
                    sts.add('total_files')
-                   await asyncio.sleep(sleep) 
+                   await wait_for(user, sleep)
           if MSG and not temp.CANCEL.get(user):
              await send_batch(user, client, MSG, m, sts, protect, not forward_tag)
+          if temp.CANCEL.get(user):
+             raise Stopped
+        except Stopped:
+            await is_cancelled(client, user, m, sts)
+            if user_have_db:
+                await user_db.drop_all()
+                await user_db.close()
+            return
         except Exception as e:
             await msg_edit(m, f'<b>ERROR:</b>\n<code>{e}</code>', wait=True)
             print(e)
@@ -174,7 +187,37 @@ async def pub_(bot, message):
             await user_db.close()
         await stop(client, user)
 
+async def wait_for(user, seconds):
+   end = time.time() + seconds
+   while True:
+      if temp.CANCEL.get(user):
+         raise Stopped
+      left = end - time.time()
+      if left <= 0:
+         return
+      await asyncio.sleep(min(left, 1))
+
+async def hold(user, m, sts):
+   """Stay here while the task is paused."""
+   if not temp.PAUSE.get(user):
+      return
+   started = time.time()
+   await edit(user, m, 'ᴘᴀᴜsᴇᴅ', 'paused', sts)
+   while temp.PAUSE.get(user):
+      await wait_for(user, 1)
+   d = sts.data[sts.id]
+   d['waited'] = d.get('waited', 0) + time.time() - started
+   await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', 5, sts)
+
+def source_wait(user, m, sts):
+   async def wait(seconds):
+      await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', seconds, sts)
+      await flood_sleep(user, sts, seconds)
+      await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', 5, sts)
+   return wait
+
 async def copy(user, bot, msg, m, sts):
+   await hold(user, m, sts)
    try:                               
      if msg.get("media") and msg.get("caption"):
         await bot.send_cached_media(
@@ -193,7 +236,7 @@ async def copy(user, bot, msg, m, sts):
               protect_content=msg.get("protect"))
    except FloodWait as e:
      await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', e.value, sts)
-     await flood_sleep(sts, e.value)
+     await flood_sleep(user, sts, e.value)
      await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', 5, sts)
      await copy(user, bot, msg, m, sts)
    except Exception as e:
@@ -202,6 +245,7 @@ async def copy(user, bot, msg, m, sts):
 
 async def forward(user, bot, msg, m, sts, protect, hide_tag=False):
    while True:
+      await hold(user, m, sts)
       try:
          await bot.forward_messages(
                chat_id=sts.get('TO'),
@@ -212,7 +256,7 @@ async def forward(user, bot, msg, m, sts, protect, hide_tag=False):
          return
       except FloodWait as e:
          await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', e.value, sts)
-         await flood_sleep(sts, e.value)
+         await flood_sleep(user, sts, e.value)
          await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', 5, sts)
 
 def start_timing(sts, configs, batch, sleep):
@@ -224,11 +268,11 @@ def start_timing(sts, configs, batch, sleep):
       last=time.time(), last_fetched=sts.get('fetched'), waited=0, wake=0)
    return size
 
-async def flood_sleep(sts, seconds):
+async def flood_sleep(user, sts, seconds):
    d = sts.data[sts.id]
    d['wake'] = time.time() + seconds
    d['waited'] = d.get('waited', 0) + seconds
-   await asyncio.sleep(seconds)
+   await wait_for(user, seconds)
 
 async def send_batch(user, bot, msg, m, sts, protect, hide_tag):
    await forward(user, bot, msg, m, sts, protect, hide_tag)
@@ -236,7 +280,7 @@ async def send_batch(user, bot, msg, m, sts, protect, hide_tag):
    sts.data[sts.id]['pending'] = False
    await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', 5, sts)   # saves resume point
    d = sts.data[sts.id]
-   await asyncio.sleep(d['delay'])
+   await wait_for(user, d['delay'])
    # learn the real speed, leaving out Telegram's flood waits
    now, done = time.time(), d['fetched'] - d['last_fetched']
    if done > 0:
@@ -286,8 +330,41 @@ async def edit(user, msg, title, status, sts):
    if status in ["cancelled", "completed"]:
       button.append([InlineKeyboardButton('• ᴄᴏᴍᴘʟᴇᴛᴇᴅ ​•', url='https://t.me/CineVerseSearch')])
    else:
-      button.append([InlineKeyboardButton('• ᴄᴀɴᴄᴇʟ', 'terminate_frwd')])
+      button.append(control_row(user))
    await msg_edit(msg, text, InlineKeyboardMarkup(button))
+
+def control_row(user):
+   toggle = (InlineKeyboardButton('▶️ ʀᴇsᴜᴍᴇ', 'resume_frwd') if temp.PAUSE.get(user)
+             else InlineKeyboardButton('⏸ ᴘᴀᴜsᴇ', 'pause_frwd'))
+   return [toggle, InlineKeyboardButton('• ᴄᴀɴᴄᴇʟ', 'terminate_frwd')]
+
+async def set_pause(user, paused):
+   """Returns False when there is no running task."""
+   if not temp.lock.get(user):
+      return False
+   temp.PAUSE[user] = paused
+   await db.set_paused(user, paused)
+   return True
+
+@Client.on_callback_query(filters.regex(r'^(pause|resume)_frwd$'))
+async def pause_button(bot, query):
+    user = query.from_user.id
+    paused = query.data.startswith('pause')
+    if not await set_pause(user, paused):
+        return await query.answer("There is no ongoing task.", show_alert=True)
+    await query.answer("Forwarding paused!" if paused else "Forwarding resumed!", show_alert=True)
+    rows = query.message.reply_markup.inline_keyboard[:-1] + [control_row(user)]
+    try:
+        await query.message.edit_reply_markup(InlineKeyboardMarkup(rows))
+    except (MessageNotModified, FloodWait):
+        pass
+
+@Client.on_message(filters.private & filters.command(['pause', 'resume']))
+async def pause_command(client, message):
+    paused = message.command[0].lower() == 'pause'
+    if not await set_pause(message.from_user.id, paused):
+        return await message.reply('**There is no ongoing task.**')
+    await message.reply('<b>Forwarding paused. Send /resume to continue.</b>' if paused else '<b>Forwarding resumed.</b>')
 
 async def is_cancelled(client, user, msg, sts):
    if temp.CANCEL.get(user)==True:
@@ -307,6 +384,7 @@ async def stop(client, user):
    await db.rmve_frwd(user)
    temp.forwardings -= 1
    temp.lock[user] = False 
+   temp.PAUSE[user] = False
 
 async def send(bot, user, text):
    try:
@@ -436,6 +514,7 @@ async def stop_forward(client, message):
 async def restart_pending_forwads(bot, user):
     user = user['user_id']
     settings = await db.get_forward_details(user)
+    temp.PAUSE[user] = settings.get('paused', False)
     try:
        skiping = settings['offset']
        fetch = settings['fetched'] - settings['skip']
@@ -534,13 +613,14 @@ async def restart_pending_forwads(bot, user):
           MSG = []
           pling=0
           await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', 5, sts)
-          async for message in iter_messages(client, chat_id=sts.get("FROM"), limit=sts.get("limit"), offset=skiping, filters=filter, max_size=max_size):
+          async for message in iter_messages(client, chat_id=sts.get("FROM"), limit=sts.get("limit"), offset=skiping, filters=filter, max_size=max_size, wait=source_wait(user, m, sts)):
                 if await is_cancelled(client, user, m, sts):
                     if user_have_db:
                        await user_db.drop_all()
                        await user_db.close()
                        return
                     return
+                await hold(user, m, sts)
                 if pling %100 == 0: 
                    await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', 5, sts)
                 pling += 1
@@ -581,9 +661,17 @@ async def restart_pending_forwads(bot, user):
                    details = {"msg_id": message.id, "media": media(message), "caption": new_caption, 'button': button, "protect": protect}
                    await copy(user, client, details, m, sts)
                    sts.add('total_files')
-                   await asyncio.sleep(sleep) 
+                   await wait_for(user, sleep)
           if MSG and not temp.CANCEL.get(user):
              await send_batch(user, client, MSG, m, sts, protect, not forward_tag)
+          if temp.CANCEL.get(user):
+             raise Stopped
+        except Stopped:
+            await is_cancelled(client, user, m, sts)
+            if user_have_db:
+                await user_db.drop_all()
+                await user_db.close()
+            return
         except Exception as e:
             await msg_edit(m, f'<b>ERROR:</b>\n<code>{e}</code>', wait=True)
             if user_have_db:
@@ -634,7 +722,8 @@ async def update_forward(user_id, chat_id, start_time, toid, last_id, limit, for
         'total': total,
         'duplicate': duplicate,
         'skip': skip,
-        'filtered':filterd
+        'filtered':filterd,
+        'paused': temp.PAUSE.get(user_id, False)
     }
     await db.update_forward(user_id, details)
 
