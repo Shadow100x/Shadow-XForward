@@ -11,8 +11,8 @@ class Config:
     DATABASE_URI = environ.get("DATABASE_URI", "")
     DATABASE_NAME = environ.get("DATABASE_NAME", "shadow-xforward")
     BOT_OWNER = int(environ.get("BOT_OWNER", ""))
-    BATCH_DELAY = int(environ.get("BATCH_DELAY", "10"))
-    BATCH_SIZE = min(max(int(environ.get("BATCH_SIZE", "100")), 1), 100)
+    BATCH_DELAY = 10   # default, changed in /settings
+    BATCH_SIZE = 100   # default, changed in /settings
 
 class temp(object): 
     lock = {}

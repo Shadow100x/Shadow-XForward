@@ -16,7 +16,7 @@ CLIENT = CLIENT()
 @Client.on_message(filters.command('settings'))
 async def settings(client, message):
    await message.reply_text(
-     "<b>Hᴇʀᴇ Is Tʜᴇ Sᴇᴛᴛɪɴɢs Pᴀɴᴇʟ⚙\n\nᴄʜᴀɴɢᴇ ʏᴏᴜʀ sᴇᴛᴛɪɴɢs ᴀs ʏᴏᴜʀ ᴡɪsʜ 👇</b>",
+     "<b>Hᴇʀᴇ Is Tʜᴇ Sᴇᴛᴛɪɴɢs Pᴀɴᴇʟ⚙\n\nCʜᴀɴɢᴇ ʏᴏᴜʀ sᴇᴛᴛɪɴɢs ᴀs ʏᴏᴜ ᴡɪsʜ 👇</b>",
      reply_markup=main_buttons()
      )
 
@@ -27,7 +27,7 @@ async def settings_query(bot, query):
   buttons = [[InlineKeyboardButton('back', callback_data="settings#main")]]
   if type=="main":
      await query.message.edit_text(
-       "<b>Hᴇʀᴇ Is Tʜᴇ Sᴇᴛᴛɪɴɢs Pᴀɴᴇʟ⚙\n\nᴄʜᴀɴɢᴇ ʏᴏᴜʀ sᴇᴛᴛɪɴɢs ᴀs ʏᴏᴜʀ ᴡɪsʜ 👇</b>",
+       "<b>Hᴇʀᴇ Is Tʜᴇ Sᴇᴛᴛɪɴɢs Pᴀɴᴇʟ⚙\n\nCʜᴀɴɢᴇ ʏᴏᴜʀ sᴇᴛᴛɪɴɢs ᴀs ʏᴏᴜ ᴡɪsʜ 👇</b>",
        reply_markup=main_buttons())
   elif type=="extra":
        await query.message.edit_text(
@@ -47,12 +47,12 @@ async def settings_query(bot, query):
         buttons.append([InlineKeyboardButton(usr_bot['name'],
                          callback_data=f"settings#edituserbot")])
      else:
-        buttons.append([InlineKeyboardButton('✚ Add User bot ✚', 
+        buttons.append([InlineKeyboardButton('✚ Add Userbot ✚', 
                          callback_data="settings#adduserbot")])
      buttons.append([InlineKeyboardButton('back', 
                       callback_data="settings#main")])
      await query.message.edit_text(
-       "<b><u>My Bots</b></u>\n\n<b>You can manage your bots in here</b>",
+       "<b><u>My Bots</u></b>\n\n<b>You can manage your bots here.</b>",
        reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type=="addbot":
@@ -60,7 +60,7 @@ async def settings_query(bot, query):
      bot = await CLIENT.add_bot(bot, query)
      if bot != True: return
      await query.message.reply_text(
-        "<b>bot token successfully added to db</b>",
+        "<b>Bot token added to the database successfully.</b>",
         reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type=="adduserbot":
@@ -68,7 +68,7 @@ async def settings_query(bot, query):
      user = await CLIENT.add_session(bot, query)
      if user != True: return
      await query.message.reply_text(
-        "<b>session successfully added to db</b>",
+        "<b>Session added to the database successfully.</b>",
         reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type=="channels":
@@ -82,18 +82,18 @@ async def settings_query(bot, query):
      buttons.append([InlineKeyboardButton('back', 
                       callback_data="settings#main")])
      await query.message.edit_text( 
-       "<b><u>My Channels</b></u>\n\n<b>you can manage your target chats in here</b>",
+       "<b><u>My Channels</u></b>\n\n<b>You can manage your target chats here.</b>",
        reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type=="addchannel":  
      await query.message.delete()
-     chat_ids = await bot.ask(chat_id=query.from_user.id, text="<b>❪ SET TARGET CHAT ❫\n\nForward a message from Your target chat\n/cancel - cancel this process</b>")
+     chat_ids = await bot.ask(chat_id=query.from_user.id, text="<b>❪ SET TARGET CHAT ❫\n\nForward a message from your target chat.\n/cancel - Cancel this process</b>")
      if chat_ids.text=="/cancel":
         return await chat_ids.reply_text(
-                  "<b>process canceled</b>",
+                  "<b>Process cancelled.</b>",
                   reply_markup=InlineKeyboardMarkup(buttons))
      elif not chat_ids.forward_date:
-        return await chat_ids.reply("**This is not a forward message**")
+        return await chat_ids.reply("**This is not a forwarded message.**")
      else:
         chat_id = chat_ids.forward_from_chat.id
         title = chat_ids.forward_from_chat.title
@@ -101,7 +101,7 @@ async def settings_query(bot, query):
         username = "@" + username if username else "private"
      chat = await db.add_channel(user_id, chat_id, title, username)
      await query.message.reply_text(
-        "<b>Successfully updated</b>" if chat else "<b>This channel already added</b>",
+        "<b>Successfully updated.</b>" if chat else "<b>This channel has already been added.</b>",
         reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type=="editbot": 
@@ -127,13 +127,13 @@ async def settings_query(bot, query):
   elif type=="removebot":
      await db.remove_bot(user_id)
      await query.message.edit_text(
-        "<b>successfully updated</b>",
+        "<b>Successfully updated.</b>",
         reply_markup=InlineKeyboardMarkup(buttons))
      
   elif type=="removeuserbot":
      await db.remove_userbot(user_id)
      await query.message.edit_text(
-        "<b>successfully updated</b>",
+        "<b>Successfully updated.</b>",
         reply_markup=InlineKeyboardMarkup(buttons))
      
   elif type.startswith("editchannels"): 
@@ -143,14 +143,14 @@ async def settings_query(bot, query):
                ],
                [InlineKeyboardButton('back', callback_data="settings#channels")]]
      await query.message.edit_text(
-        f"<b><u>📄 CHANNEL DETAILS</b></u>\n\n<b>- TITLE:</b> <code>{chat['title']}</code>\n<b>- CHANNEL ID: </b> <code>{chat['chat_id']}</code>\n<b>- USERNAME:</b> {chat['username']}",
+        f"<b><u>📄 CHANNEL DETAILS</u></b>\n\n<b>- TITLE:</b> <code>{chat['title']}</code>\n<b>- CHANNEL ID: </b> <code>{chat['chat_id']}</code>\n<b>- USERNAME:</b> {chat['username']}",
         reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type.startswith("removechannel"):
      chat_id = type.split('_')[1]
      await db.remove_channel(user_id, chat_id)
      await query.message.edit_text(
-        "<b>successfully updated</b>",
+        "<b>Successfully updated.</b>",
         reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type=="caption":
@@ -168,7 +168,7 @@ async def settings_query(bot, query):
      buttons.append([InlineKeyboardButton('back', 
                       callback_data="settings#main")])
      await query.message.edit_text(
-        "<b><u>CUSTOM CAPTION</b></u>\n\n<b>You can set a custom caption to videos and documents. Normaly use its default caption</b>\n\n<b><u>AVAILABLE FILLINGS:</b></u>\n- <code>{filename}</code> : Filename\n- <code>{size}</code> : File size\n- <code>{caption}</code> : default caption",
+        "<b><u>CUSTOM CAPTION</u></b>\n\n<b>You can set a custom caption for videos and documents. By default, the original caption is used.</b>\n\n<b><u>AVAILABLE FILLINGS:</u></b>\n- <code>{filename}</code> : Filename\n- <code>{size}</code> : File size\n- <code>{caption}</code> : Default caption",
         reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type=="seecaption":   
@@ -179,31 +179,31 @@ async def settings_query(bot, query):
                InlineKeyboardButton('back', 
                  callback_data="settings#caption")]]
      await query.message.edit_text(
-        f"<b><u>YOUR CUSTOM CAPTION</b></u>\n\n<code>{data['caption']}</code>",
+        f"<b><u>YOUR CUSTOM CAPTION</u></b>\n\n<code>{data['caption']}</code>",
         reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type=="deletecaption":
      await update_configs(user_id, 'caption', None)
      await query.message.edit_text(
-        "<b>successfully updated</b>",
+        "<b>Successfully updated.</b>",
         reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type=="addcaption":
      await query.message.delete()
-     caption = await bot.ask(query.message.chat.id, "Send your custom caption\n/cancel - <code>cancel this process</code>")
+     caption = await bot.ask(query.message.chat.id, "Send your custom caption.\n/cancel - <code>Cancel this process</code>")
      if caption.text=="/cancel":
         return await caption.reply_text(
-                  "<b>process canceled !</b>",
+                  "<b>Process cancelled!</b>",
                   reply_markup=InlineKeyboardMarkup(buttons))
      try:
          caption.text.format(filename='', size='', caption='')
      except KeyError as e:
          return await caption.reply_text(
-            f"<b>wrong filling {e} used in your caption. change it</b>",
+            f"<b>Wrong filling {e} used in your caption. Please change it.</b>",
             reply_markup=InlineKeyboardMarkup(buttons))
      await update_configs(user_id, 'caption', caption.text)
      await caption.reply_text(
-        "<b>successfully updated</b>",
+        "<b>Successfully updated.</b>",
         reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type=="button":
@@ -220,7 +220,7 @@ async def settings_query(bot, query):
      buttons.append([InlineKeyboardButton('back', 
                       callback_data="settings#main")])
      await query.message.edit_text(
-        "<b><u>CUSTOM BUTTON</b></u>\n\n<b>You can set a inline button to messages.</b>\n\n<b><u>FORMAT:</b></u>\n`[Forward bot][buttonurl:https://t.me/mychannelurl]`\n",
+        "<b><u>CUSTOM BUTTON</u></b>\n\n<b>You can add an inline button to messages.</b>\n\n<b><u>FORMAT:</u></b>\n`[Forward bot][buttonurl:https://t.me/mychannelurl]`\n",
         reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type=="addbutton":
@@ -228,9 +228,9 @@ async def settings_query(bot, query):
      ask = await bot.ask(user_id, text="**Send your custom button.\n\nFORMAT:**\n`[forward bot][buttonurl:https://t.me/url]`\n")
      button = parse_buttons(ask.text.html)
      if not button:
-        return await ask.reply("**INVALID BUTTON**")
+        return await ask.reply("**Invalid button.**")
      await update_configs(user_id, 'button', ask.text.html)
-     await ask.reply("**Successfully button added**",
+     await ask.reply("**Button added successfully.**",
              reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type=="seebutton":
@@ -244,45 +244,45 @@ async def settings_query(bot, query):
   elif type=="deletebutton":
      await update_configs(user_id, 'button', None)
      await query.message.edit_text(
-        "**Successfully button deleted**",
+        "**Button deleted successfully.**",
         reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type=="database":
      buttons = []
      db_uri = (await get_configs(user_id))['db_uri']
      if db_uri is None:
-        buttons.append([InlineKeyboardButton('✚ Add Mongo Url ', 
+        buttons.append([InlineKeyboardButton('✚ Add MongoDB URL ', 
                       callback_data="settings#addurl")])
      else:
-        buttons.append([InlineKeyboardButton('👀 See Url', 
+        buttons.append([InlineKeyboardButton('👀 See URL', 
                       callback_data="settings#seeurl")])
-        buttons[-1].append(InlineKeyboardButton('❌ Remove Url ', 
+        buttons[-1].append(InlineKeyboardButton('❌ Remove URL ', 
                       callback_data="settings#deleteurl"))
      buttons.append([InlineKeyboardButton('back', 
                       callback_data="settings#main")])
      await query.message.edit_text(
-        "<b><u>DATABASE</u>\n\nDatabase is required for store your duplicate messages permenant. other wise stored duplicate media may be disappeared when after bot restart.</b>",
+        "<b><u>DATABASE</u>\n\nA database is required to store your duplicate message records permanently. Otherwise, the records may be lost after the bot restarts.</b>",
         reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type=="addurl":
      await query.message.delete()
-     uri = await bot.ask(user_id, "<b>please send your mongodb url.</b>\n\n<i>get your Mongodb url from [MangoDb](https://mongodb.com)</i>", disable_web_page_preview=True)
+     uri = await bot.ask(user_id, "<b>Please send your MongoDB URL.</b>\n\n<i>Get your MongoDB URL from [MongoDB](https://mongodb.com).</i>", disable_web_page_preview=True)
      if uri.text=="/cancel":
         return await uri.reply_text(
-                  "<b>process canceled !</b>",
+                  "<b>Process cancelled!</b>",
                   reply_markup=InlineKeyboardMarkup(buttons))
      if not uri.text.startswith("mongodb+srv://") and not uri.text.endswith("majority"):
-        return await uri.reply("<b>Invalid Mongodb Url</b>",
+        return await uri.reply("<b>Invalid MongoDB URL.</b>",
                    reply_markup=InlineKeyboardMarkup(buttons))
      connect, udb = await connect_user_db(user_id, uri.text, "test")
      if connect:
         await udb.drop_all()
         await udb.close()
      else:
-        return await uri.reply("<b>Invalid Mongodb Url Cant Connect With This Uri</b>",
+        return await uri.reply("<b>Invalid MongoDB URL. Can't connect with this URL.</b>",
                   reply_markup=InlineKeyboardMarkup(buttons))
      await update_configs(user_id, 'db_uri', uri.text)
-     await uri.reply("**Successfully database url added**",
+     await uri.reply("**Database URL added successfully.**",
              reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type=="seeurl":
@@ -292,12 +292,12 @@ async def settings_query(bot, query):
   elif type=="deleteurl":
      await update_configs(user_id, 'db_uri', None)
      await query.message.edit_text(
-        "**Successfully your database url deleted**",
+        "**Your database URL has been deleted successfully.**",
         reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type=="filters":
      await query.message.edit_text(
-        "<b><u>💠 CUSTOM FILTERS 💠</b></u>\n\n**configure the type of messages which you want forward**",
+        "<b><u>💠 CUSTOM FILTERS 💠</u></b>\n\n**Choose the types of messages you want to forward.**",
         reply_markup=await filters_buttons(user_id))
 
   elif type=="nextfilters":
@@ -320,50 +320,54 @@ async def settings_query(bot, query):
     settings = await get_configs(user_id)
     size = settings.get('min_size', 0)
     await query.message.edit_text(
-       f'<b><u>SIZE LIMIT</b></u><b>\n\nyou can set file Minimum size limit to forward\n\nfiles with greater than `{size} MB` will forward</b>',
+       f'<b><u>MINIMUM SIZE LIMIT</u></b><b>\n\nYou can set the minimum size of files to forward.\n\nFiles larger than `{size} MB` will be forwarded.</b>',
        reply_markup=size_button(size))
      
   elif type.startswith("maxfile_size"):
     settings = await get_configs(user_id)
     size = settings.get('max_size', 0)
     await query.message.edit_text(
-       f'<b><u>Max SIZE LIMIT</b></u><b>\n\nyou can set file Maximum size limit to forward\n\nfiles with less than `{size} MB` will forward</b>',
+       f'<b><u>MAXIMUM SIZE LIMIT</u></b><b>\n\nYou can set the maximum size of files to forward.\n\nFiles smaller than `{size} MB` will be forwarded.</b>',
        reply_markup=maxsize_button(size))
 
   elif type.startswith("update_size"):
-    size = int(query.data.split('-')[1])
-    if 0 < size > 4000:
-      return await query.answer("size limit exceeded", show_alert=True)
+    size = max(int(query.data.split('-', 1)[1]), 0)   # never below 0
+    if size > 4000:
+      return await query.answer("Size limit exceeded.", show_alert=True)
     await update_configs(user_id, 'min_size', size)
-    i, limit = size_limit((await get_configs(user_id))['size_limit'])
-    await query.message.edit_text(
-       f'<b><u>SIZE LIMIT</b></u><b>\n\nyou can set file Minimum size limit to forward\n\nfiles with greater than `{size} MB` will forward</b>',
-       reply_markup=size_button(size))
+    try:
+       await query.message.edit_text(
+          f'<b><u>MINIMUM SIZE LIMIT</u></b><b>\n\nYou can set the minimum size of files to forward.\n\nFiles larger than `{size} MB` will be forwarded.</b>',
+          reply_markup=size_button(size))
+    except MessageNotModified:
+       await query.answer()
      
   elif type.startswith("maxupdate_size"):
-    size = int(query.data.split('-')[1])
-    if 0 < size > 4000:
-      return await query.answer("size limit exceeded", show_alert=True)
+    size = max(int(query.data.split('-', 1)[1]), 0)   # never below 0
+    if size > 4000:
+      return await query.answer("Size limit exceeded.", show_alert=True)
     await update_configs(user_id, 'max_size', size)
-    i, limit = size_limit((await get_configs(user_id))['size_limit'])
-    await query.message.edit_text(
-       f'<b><u>Max SIZE LIMIT</b></u><b>\n\nyou can set file Maximum size limit to forward\n\nfiles with less than `{size} MB` will forward</b>',
-       reply_markup=maxsize_button(size))
+    try:
+       await query.message.edit_text(
+          f'<b><u>MAXIMUM SIZE LIMIT</u></b><b>\n\nYou can set the maximum size of files to forward.\n\nFiles smaller than `{size} MB` will be forwarded.</b>',
+          reply_markup=maxsize_button(size))
+    except MessageNotModified:
+       await query.answer()
 
   elif type.startswith('update_limit'):
     i, limit, size = type.split('-')
     limit, sts = size_limit(limit)
     await update_configs(user_id, 'size_limit', limit) 
     await query.message.edit_text(
-       f'<b><u>SIZE LIMIT</b></u><b>\n\nyou can set file size limit to forward\n\nStatus: files with {sts} `{size} MB` will forward</b>',
+       f'<b><u>SIZE LIMIT</u></b><b>\n\nYou can set the size limit of files to forward.\n\nStatus: files with {sts} `{size} MB` will be forwarded.</b>',
        reply_markup=size_button(int(size)))
 
   elif type == "add_extension":
     await query.message.delete() 
-    ext = await bot.ask(user_id, text="**please send your extensions (seperete by space)**")
+    ext = await bot.ask(user_id, text="**Please send your extensions, separated by spaces.**")
     if ext.text == '/cancel':
        return await ext.reply_text(
-                  "<b>process canceled</b>",
+                  "<b>Process cancelled.</b>",
                   reply_markup=InlineKeyboardMarkup(buttons))
     extensions = ext.text.split(" ")
     extension = (await get_configs(user_id))['extension']
@@ -377,7 +381,7 @@ async def settings_query(bot, query):
     buttons.append([InlineKeyboardButton('back', 
                       callback_data="settings#get_extension")])
     await ext.reply_text(
-        f"**successfully updated**",
+        f"**Successfully updated.**",
         reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type == "get_extension":
@@ -389,12 +393,12 @@ async def settings_query(bot, query):
        for ext in extensions:
           text += f"\n<code>-{ext}</code>"
     else:
-       text += "** No Extensions Here**"
+       text += "**No extensions added yet.**"
     btn.append([InlineKeyboardButton('✚ Add', 'settings#add_extension')])
-    btn.append([InlineKeyboardButton('Remove All', 'settings#rmve_all_extension')])
+    btn.append([InlineKeyboardButton('Remove all', 'settings#rmve_all_extension')])
     btn.append([InlineKeyboardButton('back', 'settings#extra')])
     await query.message.edit_text(
-        text=f"<b><u>EXTENSIONS</u></b>\n\n**Files with these extiontions will not forward**\n\n{text}",
+        text=f"<b><u>EXTENSIONS</u></b>\n\n**Files with these extensions will not be forwarded.**\n\n{text}",
         reply_markup=InlineKeyboardMarkup(btn))
 
   elif type == "rmve_all_extension":
@@ -402,14 +406,14 @@ async def settings_query(bot, query):
     buttons = []
     buttons.append([InlineKeyboardButton('back', 
                       callback_data="settings#get_extension")])
-    await query.message.edit_text(text="**successfully deleted**",
+    await query.message.edit_text(text="**Successfully deleted.**",
                                    reply_markup=InlineKeyboardMarkup(buttons))
   elif type == "add_keyword":
     await query.message.delete()
-    ask = await bot.ask(user_id, text="**please send the keywords (seperete by space Like:- English 1080p Hdrip)**")
+    ask = await bot.ask(user_id, text="**Please send the keywords, separated by spaces (e.g. English 1080p HDRip).**")
     if ask.text == '/cancel':
        return await ask.reply_text(
-                  "<b>process canceled</b>",
+                  "<b>Process cancelled.</b>",
                   reply_markup=InlineKeyboardMarkup(buttons))
     keywords = ask.text.split(" ")
     keyword = (await get_configs(user_id))['keywords']
@@ -423,7 +427,7 @@ async def settings_query(bot, query):
     buttons.append([InlineKeyboardButton('back', 
                       callback_data="settings#get_keyword")])
     await ask.reply_text(
-        f"**successfully updated**",
+        f"**Successfully updated.**",
         reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type == "get_keyword":
@@ -435,12 +439,12 @@ async def settings_query(bot, query):
        for key in keywords:
           text += f"\n<code>-{key}</code>"
     else:
-       text += "**You didn't Added Any Keywords**"
+       text += "**You haven't added any keywords yet.**"
     btn.append([InlineKeyboardButton('✚ Add', 'settings#add_keyword')])
     btn.append([InlineKeyboardButton('Remove all', 'settings#rmve_all_keyword')])
     btn.append([InlineKeyboardButton('Back', 'settings#extra')])
     await query.message.edit_text(
-        text=f"<b><u>Keywords</u></b>\n\n**Files with these keywords in file name only forwad**\n\n{text}",
+        text=f"<b><u>Keywords</u></b>\n\n**Only files with these keywords in their names will be forwarded.**\n\n{text}",
         reply_markup=InlineKeyboardMarkup(btn))
 
   elif type == "rmve_all_keyword":
@@ -448,7 +452,7 @@ async def settings_query(bot, query):
     buttons = []
     buttons.append([InlineKeyboardButton('back', 
                       callback_data="settings#get_keyword")])
-    await query.message.edit_text(text="**successfully deleted All Keywords**",
+    await query.message.edit_text(text="**All keywords deleted successfully.**",
                                    reply_markup=InlineKeyboardMarkup(buttons))
   elif type=="batch" or type.startswith("setbatch"):
     if type.startswith("setbatch"):
@@ -459,6 +463,19 @@ async def settings_query(bot, query):
     try:
        await query.message.edit_text(
          f"<b><u>📦 BATCH SIZE</u></b>\n\n<b>Number of messages forwarded together in one batch.\nCurrent:</b> <code>{current}</code>",
+         reply_markup=markup)
+    except MessageNotModified:
+       await query.answer()
+
+  elif type=="delay" or type.startswith("setdelay"):
+    if type.startswith("setdelay"):
+       await update_configs(user_id, 'batch_delay', int(type.split('-')[1]))
+    current = (await get_configs(user_id)).get('batch_delay') or Config.BATCH_DELAY
+    delays = [InlineKeyboardButton(f"{'✅ ' if n == current else ''}{n}s", callback_data=f'settings#setdelay-{n}') for n in (3, 5, 10, 20, 30, 60)]
+    markup = InlineKeyboardMarkup([delays[:3], delays[3:], [InlineKeyboardButton('⫷ Bᴀᴄᴋ', callback_data='settings#main')]])
+    try:
+       await query.message.edit_text(
+         f"<b><u>⏱ BATCH DELAY</u></b>\n\n<b>Waiting time between two batches. A shorter delay increases the risk of long waits or account restrictions.\nCurrent:</b> <code>{current}s</code>",
          reply_markup=markup)
     except MessageNotModified:
        await query.answer()
@@ -503,7 +520,9 @@ def main_buttons():
                     callback_data=f'settings#database')
        ],[
        InlineKeyboardButton('📦 Bᴀᴛᴄʜ Sɪᴢᴇ',
-                    callback_data=f'settings#batch')
+                    callback_data=f'settings#batch'),
+       InlineKeyboardButton('⏱ Bᴀᴛᴄʜ Dᴇʟᴀʏ',
+                    callback_data=f'settings#delay')
        ],[
        InlineKeyboardButton('Exᴛʀᴀ Sᴇᴛᴛɪɴɢs 🧪',
                     callback_data=f'settings#extra')
@@ -668,7 +687,7 @@ async def next_filters_buttons(user_id):
        InlineKeyboardButton('✅' if filters['sticker'] else '❌',
                     callback_data=f'settings#updatefilter-sticker-{filters["sticker"]}')
        ],[
-       InlineKeyboardButton('▶️ Skip duplicate',
+       InlineKeyboardButton('▶️ Skip duplicates',
                     callback_data=f'settings_#updatefilter-duplicate-{filter["duplicate"]}'),
        InlineKeyboardButton('✅' if filter['duplicate'] else '❌',
                     callback_data=f'settings#updatefilter-duplicate-{filter["duplicate"]}')

@@ -31,14 +31,14 @@ async def pub_(bot, message):
     temp.CANCEL[user] = False
     frwd_id = message.data.split("_")[2]
     if temp.lock.get(user) and str(temp.lock.get(user))=="True":
-      return await message.answer("please wait until previous task complete", show_alert=True)
+      return await message.answer("Please wait until the previous task is complete.", show_alert=True)
     sts = STS(frwd_id)
     if not sts.verify():
-      await message.answer("your are clicking on my old button", show_alert=True)
+      await message.answer("You are clicking on an old button.", show_alert=True)
       return await message.message.delete()
     i = sts.get(full=True)
     if i.TO in temp.IS_FRWD_CHAT:
-      return await message.answer("In Target chat a task is progressing. please wait until task complete", show_alert=True)
+      return await message.answer("A task is in progress in the target chat. Please wait until it completes.", show_alert=True)
     m = await msg_edit(message.message, "<code>Verifying your data, please wait...</code>")
     _bot, caption, forward_tag, datas, protect, button = await sts.get_data(user)
     filter = datas['filters']
@@ -61,7 +61,7 @@ async def pub_(bot, message):
     else:
         extensions = None
     if not _bot:
-      return await msg_edit(m, "<code>You didn't added any bot. Please add a bot using /settings !</code>", wait=True)
+      return await msg_edit(m, "<code>You haven't added any bot. Please add a bot using /settings!</code>", wait=True)
     if _bot['is_bot'] == True:
         data = _bot['token']
     else:
@@ -72,24 +72,24 @@ async def pub_(bot, message):
       await client.start()
     except Exception as e:  
       return await m.edit(e)
-    await msg_edit(m, "<code>processing..</code>")
+    await msg_edit(m, "<code>Processing...</code>")
     try: 
        await check_source(client, _bot, sts)
     except:
-       await msg_edit(m, f"**Source chat may be a private channel / group. Use userbot (user must be member over there) or  if Make Your [Bot](t.me/{_bot['username']}) an admin over there**", retry_btn(frwd_id), True)
+       await msg_edit(m, f"**The source chat may be a private channel or group. Use a userbot (it must be a member there) or make your [bot](t.me/{_bot['username']}) an admin there.**", retry_btn(frwd_id), True)
        return await stop(client, user)
     try:
        k = await client.send_message(i.TO, "Testing")
        await k.delete()
     except:
-       await msg_edit(m, f"**Please Make Your [UserBot / Bot](t.me/{_bot['username']}) Admin In Target Channel With Full Permissions**", retry_btn(frwd_id), True)
+       await msg_edit(m, f"**Please make your [userbot / bot](t.me/{_bot['username']}) an admin in the target channel with full permissions.**", retry_btn(frwd_id), True)
        return await stop(client, user)
     user_have_db = False
     dburi = datas['db_uri']
     if dburi is not None:
         connected, user_db = await connect_user_db(user, dburi, i.TO)
         if not connected:
-            await msg_edit(m, "<code>Cannot Connected Your db Errors Found Dup files Have Been Skipped after Restart</code>")
+            await msg_edit(m, "<code>Couldn't connect to your database, so duplicates won't be tracked after a restart.</code>")
         else:
             user_have_db = True
     temp.forwardings += 1
@@ -99,8 +99,8 @@ async def pub_(bot, message):
     sleep = 1 if _bot['is_bot'] else 10
     # userbot without custom caption/button can send batches with the label hidden
     batch = forward_tag or (not _bot['is_bot'] and not caption and not button)
-    batch_size = (await db.get_configs(user)).get('batch_size') or Config.BATCH_SIZE
-    await msg_edit(m, "<code>processing...</code>") 
+    batch_size = start_timing(sts, await db.get_configs(user), batch, sleep)
+    await msg_edit(m, "<code>Processing...</code>") 
     temp.IS_FRWD_CHAT.append(i.TO)
     temp.lock[user] = locked = True
     dup_files = set()
@@ -193,7 +193,7 @@ async def copy(user, bot, msg, m, sts):
               protect_content=msg.get("protect"))
    except FloodWait as e:
      await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', e.value, sts)
-     await asyncio.sleep(e.value)
+     await flood_sleep(sts, e.value)
      await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', 5, sts)
      await copy(user, bot, msg, m, sts)
    except Exception as e:
@@ -212,15 +212,37 @@ async def forward(user, bot, msg, m, sts, protect, hide_tag=False):
          return
       except FloodWait as e:
          await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', e.value, sts)
-         await asyncio.sleep(e.value)
+         await flood_sleep(sts, e.value)
          await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', 5, sts)
+
+def start_timing(sts, configs, batch, sleep):
+   size = configs.get('batch_size') or Config.BATCH_SIZE
+   delay = configs.get('batch_delay') or Config.BATCH_DELAY
+   sts.data[sts.id].update(
+      delay=delay,
+      per_msg=(delay + 1) / size if batch else sleep + 0.5,   # seconds per source message
+      last=time.time(), last_fetched=sts.get('fetched'), waited=0, wake=0)
+   return size
+
+async def flood_sleep(sts, seconds):
+   d = sts.data[sts.id]
+   d['wake'] = time.time() + seconds
+   d['waited'] = d.get('waited', 0) + seconds
+   await asyncio.sleep(seconds)
 
 async def send_batch(user, bot, msg, m, sts, protect, hide_tag):
    await forward(user, bot, msg, m, sts, protect, hide_tag)
    sts.add('total_files', len(msg))
    sts.data[sts.id]['pending'] = False
    await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', 5, sts)   # saves resume point
-   await asyncio.sleep(Config.BATCH_DELAY)
+   d = sts.data[sts.id]
+   await asyncio.sleep(d['delay'])
+   # learn the real speed, leaving out Telegram's flood waits
+   now, done = time.time(), d['fetched'] - d['last_fetched']
+   if done > 0:
+      sample = max(now - d['last'] - d['waited'], d['delay']) / done
+      d['per_msg'] = 0.7 * d['per_msg'] + 0.3 * sample
+   d.update(last=now, last_fetched=d['fetched'], waited=0)
 
 async def check_source(client, _bot, sts):
    try:
@@ -372,7 +394,7 @@ async def terminate_frwding(bot, m):
     user_id = m.from_user.id 
     temp.lock[user_id] = False
     temp.CANCEL[user_id] = True 
-    await m.answer("Forwarding cancelled !", show_alert=True)
+    await m.answer("Forwarding cancelled!", show_alert=True)
 
 @Client.on_callback_query(filters.regex(r'^fwrdstatus'))
 async def status_msg(bot, msg):
@@ -382,14 +404,13 @@ async def status_msg(bot, msg):
        return await msg.answer("Task details are no longer available.", show_alert=True)
     fetched, limit, forwarded = sts.get('fetched'), sts.get('limit'), sts.get('total_files')
     remaining = max(limit - fetched, 0)
-    elapsed = max(int(time.time() - sts.get('start')), 1)
-    done = fetched - sts.get('skip')
     if status in ['completed', 'cancelled']:
        time_left = '0 s'
-    elif done > 0:
-       time_left = TimeFormatter(milliseconds=int(remaining * elapsed / done) * 1000) or '0 s'
     else:
-       time_left = 'calculating'
+       d = sts.data[frwd_id]
+       # time still to forward, plus what is left of a flood wait
+       seconds = remaining * d.get('per_msg', 0) + max(d.get('wake', 0) - time.time(), 0)
+       time_left = TimeFormatter(milliseconds=int(seconds) * 1000) or '0 s'
     uptime = await get_bot_uptime(sts.get('start'))
     return await msg.answer(PROGRESS.format(percentage, fetched, forwarded, remaining, status, time_left, uptime), show_alert=True)
 
@@ -401,16 +422,16 @@ async def close(bot, update):
 @Client.on_message(filters.private & filters.command(['stop']))
 async def stop_forward(client, message):
     user_id = message.from_user.id
-    sts = await message.reply('<code>Stoping...</code>')
+    sts = await message.reply('<code>Stopping...</code>')
     await asyncio.sleep(0.5)
     if not await db.is_forwad_exit(message.from_user.id):
-        return await sts.edit('**No Ongoing Forwards To Cancel**')
+        return await sts.edit('**There are no ongoing forwards to cancel.**')
     temp.lock[user_id] = False
     temp.CANCEL[user_id] = True
     mst = await db.get_forward_details(user_id)
     msg = await client.get_messages(user_id, mst['msg_id'])
     link = f"tg://openmessage?user_id={6648261085}&message_id={mst['msg_id']}"
-    await sts.edit(f"<b>Successfully Canceled </b>", disable_web_page_preview=True)
+    await sts.edit(f"<b>Successfully cancelled.</b>", disable_web_page_preview=True)
 
 async def restart_pending_forwads(bot, user):
     user = user['user_id']
@@ -455,7 +476,7 @@ async def restart_pending_forwads(bot, user):
        else:
            extensions = None
        if not _bot:
-          return await msg_edit(m, "<code>You didn't added any bot. Please add a bot using /settings !</code>", wait=True)
+          return await msg_edit(m, "<code>You haven't added any bot. Please add a bot using /settings!</code>", wait=True)
        if _bot['is_bot'] == True:
           data = _bot['token']
        else:
@@ -467,19 +488,19 @@ async def restart_pending_forwads(bot, user):
        except Exception as e:  
           return await m.edit(e)
        try:
-          await msg_edit(m, "<code>processing..</code>")
+          await msg_edit(m, "<code>Processing...</code>")
        except:
           return await db.rmve_frwd(user)
        try: 
           await check_source(client, _bot, sts)
        except:
-          await msg_edit(m, f"**Source chat may be a private channel / group. Use userbot (user must be member over there) or  if Make Your [Bot](t.me/{_bot['username']}) an admin over there**", retry_btn(firwd_id), True)
+          await msg_edit(m, f"**The source chat may be a private channel or group. Use a userbot (it must be a member there) or make your [bot](t.me/{_bot['username']}) an admin there.**", retry_btn(firwd_id), True)
           return await stop(client, user)
        try:
           k = await client.send_message(i.TO, "Testing")
           await k.delete()
        except:
-          await msg_edit(m, f"**Please Make Your [UserBot / Bot](t.me/{_bot['username']}) Admin In Target Channel With Full Permissions**", retry_btn(forward_id), True)
+          await msg_edit(m, f"**Please make your [userbot / bot](t.me/{_bot['username']}) an admin in the target channel with full permissions.**", retry_btn(forward_id), True)
           return await stop(client, user)
     except:
        return await db.rmve_frwd(user)
@@ -488,7 +509,7 @@ async def restart_pending_forwads(bot, user):
     if dburi is not None:
         connected, user_db = await connect_user_db(user, dburi, i.TO)
         if not connected:
-            await msg_edit(m, "<code>Cannot Connected Your db Errors Found Dup files Have Been Skipped after Restart</code>")
+            await msg_edit(m, "<code>Couldn't connect to your database, so duplicates won't be tracked after a restart.</code>")
         else:
             user_have_db = True
     try:
@@ -499,8 +520,8 @@ async def restart_pending_forwads(bot, user):
     sleep = 1 if _bot['is_bot'] else 10
     # userbot without custom caption/button can send batches with the label hidden
     batch = forward_tag or (not _bot['is_bot'] and not caption and not button)
-    batch_size = (await db.get_configs(user)).get('batch_size') or Config.BATCH_SIZE
-    #await msg_edit(m, "<code>processing...</code>") 
+    batch_size = start_timing(sts, await db.get_configs(user), batch, sleep)
+    #await msg_edit(m, "<code>Processing...</code>") 
     temp.IS_FRWD_CHAT.append(i.TO)
     temp.lock[user] = locked = True
     dup_files = set()

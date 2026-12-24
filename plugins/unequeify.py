@@ -57,18 +57,18 @@ async def unequify(client, message):
    user_id = message.from_user.id
    temp.CANCEL[user_id] = False
    if temp.lock.get(user_id) and str(temp.lock.get(user_id))=="True":
-      return await message.reply("**please wait until previous task complete**")
+      return await message.reply("**Please wait until the previous task is complete.**")
    _bot = await db.get_userbot(user_id)
    if not _bot:
-      return await message.reply("<b>Need userbot to do this process. Please add a userbot using /settings</b>")
-   target = await client.ask(user_id, text="**Forward the last message from target chat or send last message link.**\n/cancel - `cancel this process`")
+      return await message.reply("<b>A userbot is needed for this process. Please add one using /settings.</b>")
+   target = await client.ask(user_id, text="**Forward the last message from the target chat or send its link.**\n/cancel - `Cancel this process`")
    if target.text and target.text.startswith("/"):
-      return await message.reply("**process cancelled !**")
+      return await message.reply("**Process cancelled!**")
    elif target.text:
       regex = re.compile("(https://)?(t\.me/|telegram\.me/|telegram\.dog/)(c/)?(\d+|[a-zA-Z_0-9]+)/(\d+)$")
       match = regex.match(target.text.replace("?single", ""))
       if not match:
-         return await message.reply('**Invalid link**')
+         return await message.reply('**Invalid link.**')
       chat_id = match.group(4)
       last_msg_id = int(match.group(5))
       if chat_id.isnumeric():
@@ -77,11 +77,11 @@ async def unequify(client, message):
         last_msg_id = target.forward_from_message_id
         chat_id = target.forward_from_chat.username or target.forward_from_chat.id
    else:
-        return await message.reply_text("**invalid !**")
-   confirm = await client.ask(user_id, text="**send /yes to start the process and /no to cancel this process**")
+        return await message.reply_text("**Invalid!**")
+   confirm = await client.ask(user_id, text="**Send /yes to start the process or /no to cancel it.**")
    if confirm.text.lower() == '/no':
-      return await confirm.reply("**process cancelled !**")
-   sts = await confirm.reply("`processing..`")
+      return await confirm.reply("**Process cancelled!**")
+   sts = await confirm.reply("`Processing...`")
    il = False
    data = _bot['session']
    try:
@@ -93,7 +93,7 @@ async def unequify(client, message):
        k = await bot.send_message(chat_id, text="testing")
        await k.delete()
    except:
-       await sts.edit(f"**please make your [userbot](t.me/{_bot['username']}) admin in target chat with full permissions**")
+       await sts.edit(f"**Please make your [userbot](t.me/{_bot['username']}) an admin in the target chat with full permissions.**")
        return await bot.stop()
    MESSAGES = []
    DUPLICATE = []

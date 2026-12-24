@@ -22,10 +22,10 @@ async def run(bot, message):
     if not _bot:
       _bot = await db.get_userbot(user_id)
       if not _bot:
-          return await message.reply("<code>You didn't added any bot. Please add a bot using /settings !</code>")
+          return await message.reply("<code>You haven't added any bot. Please add a bot using /settings!</code>")
     channels = await db.get_user_channels(user_id)
     if not channels:
-       return await message.reply_text("please set a to channel in /settings before forwarding")
+       return await message.reply_text("Please set a target channel in /settings before forwarding.")
     if len(channels) > 1:
        for channel in channels:
           buttons.append([KeyboardButton(f"{channel['title']}")])
@@ -37,7 +37,7 @@ async def run(bot, message):
        to_title = _toid.text
        toid = btn_data.get(to_title)
        if not toid:
-          return await message.reply_text("wrong channel choosen !", reply_markup=ReplyKeyboardRemove())
+          return await message.reply_text("Wrong channel chosen!", reply_markup=ReplyKeyboardRemove())
     else:
        toid = channels[0]['chat_id']
        to_title = channels[0]['title']
@@ -49,7 +49,7 @@ async def run(bot, message):
         regex = re.compile("(https://)?(t\.me/|telegram\.me/|telegram\.dog/)(c/)?(\d+|[a-zA-Z_0-9]+)/(\d+)$")
         match = regex.match(fromid.text.replace("?single", ""))
         if not match:
-            return await message.reply('Invalid link')
+            return await message.reply('Invalid link.')
         chat_id = match.group(4)
         last_msg_id = int(match.group(5))
         if chat_id.isnumeric():
@@ -58,9 +58,9 @@ async def run(bot, message):
         last_msg_id = fromid.forward_from_message_id
         chat_id = fromid.forward_from_chat.username or fromid.forward_from_chat.id
         if last_msg_id == None:
-           return await message.reply_text("**This may be a forwarded message from a group and sended by anonymous admin. instead of this please send last message link from group**")
+           return await message.reply_text("**This may be a message forwarded from a group and sent by an anonymous admin. Please send the link of the last message in the group instead.**")
     else:
-        await message.reply_text("**invalid !**")
+        await message.reply_text("**Invalid!**")
         return 
     try:
         title = (await bot.get_chat(chat_id)).title
@@ -69,9 +69,9 @@ async def run(bot, message):
     except (PrivateChat, ChannelPrivate, ChannelInvalid):
         title = "private" if fromid.text else fromid.forward_from_chat.title
     except (UsernameInvalid, UsernameNotModified):
-        return await message.reply('Invalid Link specified.')
+        return await message.reply('Invalid link specified.')
     except Exception as e:
-        return await message.reply(f'Errors - {e}')
+        return await message.reply(f'Error: {e}')
     skipno = await bot.ask(message.chat.id, Script.SKIP_MSG)
     if skipno.text.startswith('/'):
         await message.reply(Script.CANCEL)

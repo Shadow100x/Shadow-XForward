@@ -51,8 +51,6 @@ docker run --env-file .env -p 8000:8000 shadow-xforward
 | `BOT_OWNER` | Yes | Telegram user ID of the owner |
 | `DATABASE_URI` | Yes | MongoDB connection string |
 | `DATABASE_NAME` | No | Database name |
-| `BATCH_DELAY` | No | Seconds between batches (default `10`) |
-| `BATCH_SIZE` | No | Messages per batch, 1–100 (default `100`) |
 
 ---
 

@@ -51,7 +51,7 @@ class  Script(object):
 <b>► __Add a bot or userbot__
 ► __Add at least one target channel__ `(your bot/userbot must be an admin there)`
 ► __You can add chats or bots using /settings__
-► __Private source? Your userbot just joins it; a bot needs admin rights__
+► __If the source channel is private, your userbot must be a member of it, while your bot must have admin access.__
 ► __Then use /forward and start forwarding__ 🚀</b>"""
   
   ABOUT_TXT = """<b>
@@ -59,6 +59,7 @@ class  Script(object):
 ║╭━━━━━━━━━━━━━━━➣
 ║┣⪼📃ʙᴏᴛ : [Sʜᴀᴅᴏᴡ XFᴏʀᴡᴀʀᴅ](https://t.me/ShadowXForwardBot)
 ║┣⪼👦Cʀᴇᴀᴛᴏʀ : [𝙇𝙤𝙧𝙙 𝙎𝙝𝙖𝙙𝙤𝙬 👑](https://t.me/LordShadow10x)
+║┣⪼🔗Sᴏᴜʀᴄᴇ Cᴏᴅᴇ : [GɪᴛHᴜʙ](https://github.com/Shadow100x/Shadow-XForward.git)
 ║┣⪼🤖Uᴘᴅᴀᴛᴇs : [CineVerse Updates](https://t.me/CineVerseUpdates10x)
 ║┣⪼💬Sᴜᴘᴘᴏʀᴛ : [CineVerse Support](https://t.me/CineVerseSupport)
 ║┣⪼🗣️Lᴀɴɢᴜᴀɢᴇ : Pʏᴛʜᴏɴ 3
