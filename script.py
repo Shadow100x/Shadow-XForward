@@ -59,7 +59,7 @@ class  Script(object):
 ║╭━━━━━━━━━━━━━━━➣
 ║┣⪼📃ʙᴏᴛ : [Sʜᴀᴅᴏᴡ XFᴏʀᴡᴀʀᴅ](https://t.me/ShadowXForwardBot)
 ║┣⪼👦Cʀᴇᴀᴛᴏʀ : [𝙇𝙤𝙧𝙙 𝙎𝙝𝙖𝙙𝙤𝙬 👑](https://t.me/LordShadow10x)
-║┣⪼🔗Sᴏᴜʀᴄᴇ Cᴏᴅᴇ : [GɪᴛHᴜʙ](https://github.com/Shadow100x/Shadow-XForward.git)
+║┣⪼🔗Sᴏᴜʀᴄᴇ Cᴏᴅᴇ : [Sʜᴀᴅᴏᴡ-XFᴏʀᴡᴀʀᴅ](https://github.com/Shadow100x/Shadow-XForward.git)
 ║┣⪼🤖Uᴘᴅᴀᴛᴇs : [CineVerse Updates](https://t.me/CineVerseUpdates10x)
 ║┣⪼💬Sᴜᴘᴘᴏʀᴛ : [CineVerse Support](https://t.me/CineVerseSupport)
 ║┣⪼🗣️Lᴀɴɢᴜᴀɢᴇ : Pʏᴛʜᴏɴ 3
