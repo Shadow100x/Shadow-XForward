@@ -638,32 +638,32 @@ async def filters_buttons(user_id):
   buttons = [[
        InlineKeyboardButton('🏷️ Forward tag',
                     callback_data=f'settings_#updatefilter-forward_tag-{filter["forward_tag"]}'),
-       InlineKeyboardButton('✅' if filter['forward_tag'] else '⚪',
+       InlineKeyboardButton('✅' if filter['forward_tag'] else '✖️',
                     callback_data=f'settings#updatefilter-forward_tag-{filter["forward_tag"]}', style=ButtonStyle.SUCCESS if filter['forward_tag'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('🖍️ Texts',
                     callback_data=f'settings_#updatefilter-text-{filters["text"]}'),
-       InlineKeyboardButton('✅' if filters['text'] else '⚪',
+       InlineKeyboardButton('✅' if filters['text'] else '✖️',
                     callback_data=f'settings#updatefilter-text-{filters["text"]}', style=ButtonStyle.SUCCESS if filters['text'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('📁 Documents',
                     callback_data=f'settings_#updatefilter-document-{filters["document"]}'),
-       InlineKeyboardButton('✅' if filters['document'] else '⚪',
+       InlineKeyboardButton('✅' if filters['document'] else '✖️',
                     callback_data=f'settings#updatefilter-document-{filters["document"]}', style=ButtonStyle.SUCCESS if filters['document'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('🎞️ Videos',
                     callback_data=f'settings_#updatefilter-video-{filters["video"]}'),
-       InlineKeyboardButton('✅' if filters['video'] else '⚪',
+       InlineKeyboardButton('✅' if filters['video'] else '✖️',
                     callback_data=f'settings#updatefilter-video-{filters["video"]}', style=ButtonStyle.SUCCESS if filters['video'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('📷 Photos',
                     callback_data=f'settings_#updatefilter-photo-{filters["photo"]}'),
-       InlineKeyboardButton('✅' if filters['photo'] else '⚪',
+       InlineKeyboardButton('✅' if filters['photo'] else '✖️',
                     callback_data=f'settings#updatefilter-photo-{filters["photo"]}', style=ButtonStyle.SUCCESS if filters['photo'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('🎧 Audios',
                     callback_data=f'settings_#updatefilter-audio-{filters["audio"]}'),
-       InlineKeyboardButton('✅' if filters['audio'] else '⚪',
+       InlineKeyboardButton('✅' if filters['audio'] else '✖️',
                     callback_data=f'settings#updatefilter-audio-{filters["audio"]}', style=ButtonStyle.SUCCESS if filters['audio'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('⫷ Bᴀᴄᴋ',
@@ -680,32 +680,32 @@ async def next_filters_buttons(user_id):
        ],[
        InlineKeyboardButton('🎤 Voices',
                     callback_data=f'settings_#updatefilter-voice-{filters["voice"]}'),
-       InlineKeyboardButton('✅' if filters['voice'] else '⚪',
+       InlineKeyboardButton('✅' if filters['voice'] else '✖️',
                     callback_data=f'settings#updatefilter-voice-{filters["voice"]}', style=ButtonStyle.SUCCESS if filters['voice'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('🎭 Animations',
                     callback_data=f'settings_#updatefilter-animation-{filters["animation"]}'),
-       InlineKeyboardButton('✅' if filters['animation'] else '⚪',
+       InlineKeyboardButton('✅' if filters['animation'] else '✖️',
                     callback_data=f'settings#updatefilter-animation-{filters["animation"]}', style=ButtonStyle.SUCCESS if filters['animation'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('🃏 Stickers',
                     callback_data=f'settings_#updatefilter-sticker-{filters["sticker"]}'),
-       InlineKeyboardButton('✅' if filters['sticker'] else '⚪',
+       InlineKeyboardButton('✅' if filters['sticker'] else '✖️',
                     callback_data=f'settings#updatefilter-sticker-{filters["sticker"]}', style=ButtonStyle.SUCCESS if filters['sticker'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('▶️ Skip duplicates',
                     callback_data=f'settings_#updatefilter-duplicate-{filter["duplicate"]}'),
-       InlineKeyboardButton('✅' if filter['duplicate'] else '⚪',
+       InlineKeyboardButton('✅' if filter['duplicate'] else '✖️',
                     callback_data=f'settings#updatefilter-duplicate-{filter["duplicate"]}', style=ButtonStyle.SUCCESS if filter['duplicate'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('📊 Poll',
                     callback_data=f'settings_#updatefilter-poll-{filters["poll"]}'),
-       InlineKeyboardButton('✅' if filters['poll'] else '⚪',
+       InlineKeyboardButton('✅' if filters['poll'] else '✖️',
                     callback_data=f'settings#updatefilter-poll-{filters["poll"]}', style=ButtonStyle.SUCCESS if filters['poll'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('🔒 Secure message',
                     callback_data=f'settings_#updatefilter-protect-{filter["protect"]}'),
-       InlineKeyboardButton('✅' if filter['protect'] else '⚪',
+       InlineKeyboardButton('✅' if filter['protect'] else '✖️',
                     callback_data=f'settings#updatefilter-protect-{filter["protect"]}', style=ButtonStyle.SUCCESS if filter['protect'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('⫷ Bᴀᴄᴋ', 
