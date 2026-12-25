@@ -102,16 +102,10 @@ async def pub_(bot, message):
     await db.add_frwd(user)
     await send(client, user, "<b>Fᴏʀᴡᴀᴅɪɴɢ sᴛᴀʀᴛᴇᴅ🔥</b>")
     sts.add(time=True)
-    sleep = 1 if _bot['is_bot'] else 10
     # userbot without custom caption/button can send batches with the label hidden
-    configs = await db.get_configs(user)
-    # userbot without custom caption/button sends batches with the label hidden;
-    # size 1 copies one file at a time, like the first version of the bot
-    batch = forward_tag or (not _bot['is_bot'] and not caption and not button
-                            and (configs.get('batch_size') or Config.BATCH_SIZE) > 1)
-    if not batch and not _bot['is_bot']:
-       sleep = configs.get('batch_delay') or Config.BATCH_DELAY
-    batch_size = start_timing(sts, configs, batch, sleep)
+    plain = not _bot['is_bot'] and not caption and not button
+    start_timing(user, sts, await db.get_configs(user))
+    sts.data[sts.id]['bot_copy'] = bool(_bot['is_bot'])
     await msg_edit(m, "<code>Processing...</code>") 
     temp.IS_FRWD_CHAT.append(i.TO)
     temp.lock[user] = locked = True
@@ -128,6 +122,11 @@ async def pub_(bot, message):
                       await user_db.close()
                    return
                 await hold(user, m, sts)
+                # batch settings may have been changed while running
+                batch_size, batch = speed_now(user, sts, forward_tag, plain)
+                if MSG and (not batch or len(MSG) >= batch_size):
+                   await send_batch(user, client, MSG, m, sts, protect, not forward_tag)
+                   MSG = []
                 if pling %100 == 0: 
                    await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', 5, sts)
                 pling += 1
@@ -168,7 +167,10 @@ async def pub_(bot, message):
                    details = {"msg_id": message.id, "media": media(message), "caption": new_caption, 'button': button, "protect": protect}
                    await copy(user, client, details, m, sts)
                    sts.add('total_files')
-                   await wait_for(user, sleep)
+                   if _bot['is_bot']:
+                      await wait_for(user, 1)
+                   else:
+                      await pace(user)
           if MSG and not temp.CANCEL.get(user):
              await send_batch(user, client, MSG, m, sts, protect, not forward_tag)
           if temp.CANCEL.get(user):
@@ -267,14 +269,32 @@ async def forward(user, bot, msg, m, sts, protect, hide_tag=False):
          await flood_sleep(user, sts, e.value)
          await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', 5, sts)
 
-def start_timing(sts, configs, batch, sleep):
-   size = configs.get('batch_size') or Config.BATCH_SIZE
-   delay = configs.get('batch_delay') or Config.BATCH_DELAY
-   sts.data[sts.id].update(
-      delay=delay,
-      per_msg=(delay + 1) / size if batch else sleep + 0.5,   # seconds per source message
+def start_timing(user, sts, configs):
+   temp.LIVE[user] = {'size': configs.get('batch_size') or Config.BATCH_SIZE,
+                      'delay': configs.get('batch_delay') or Config.BATCH_DELAY}
+   sts.data[sts.id].update(speed=None, delay=temp.LIVE[user]['delay'], per_msg=0,
       last=time.time(), last_fetched=sts.get('fetched'), waited=0, wake=0)
-   return size
+
+def speed_now(user, sts, forward_tag, plain):
+   """Current batch size and sending mode. Size 1 copies one file at a time."""
+   size, delay = temp.LIVE[user]['size'], temp.LIVE[user]['delay']
+   batch = forward_tag or (plain and size > 1)
+   d = sts.data[sts.id]
+   if d['speed'] != (size, delay):
+      if batch:
+         per_msg = (delay + 1) / size          # seconds per source message
+      else:
+         per_msg = (1 if sts.get('bot_copy') else delay) + 0.5
+      d.update(speed=(size, delay), delay=delay, per_msg=per_msg)
+   return size, batch
+
+async def pace(user):
+   """Wait for the batch delay; a new delay takes effect during the wait."""
+   waited = 0
+   while waited < temp.LIVE[user]['delay']:
+      step = min(1, temp.LIVE[user]['delay'] - waited)
+      await wait_for(user, step)
+      waited += step
 
 async def flood_sleep(user, sts, seconds):
    d = sts.data[sts.id]
@@ -288,7 +308,8 @@ async def send_batch(user, bot, msg, m, sts, protect, hide_tag):
    sts.data[sts.id]['pending'] = False
    await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', 5, sts)   # saves resume point
    d = sts.data[sts.id]
-   await wait_for(user, d['delay'])
+   await pace(user)
+   d['delay'] = temp.LIVE[user]['delay']
    # learn the real speed, leaving out Telegram's flood waits
    now, done = time.time(), d['fetched'] - d['last_fetched']
    if done > 0:
@@ -332,7 +353,7 @@ async def edit(user, msg, title, status, sts):
    progress = "●{0}{1}".format(
        ''.join(["●" for i in range(math.floor(int(percentage) / 4))]),
        ''.join(["○" for i in range(24 - math.floor(int(percentage) / 4))]))
-   button =  [[InlineKeyboardButton(progress, callback_data=f'fwrdstatus#{status}#{estimated_total_time}#{percentage}#{i.id}', style=ButtonStyle.PRIMARY)]]
+   button =  [[InlineKeyboardButton(progress, callback_data=f'fwrdstatus#{status}#{estimated_total_time}#{percentage}#{i.id}', style=ButtonStyle.SUCCESS)]]
    estimated_total_time = TimeFormatter(milliseconds=estimated_total_time)
    estimated_total_time = estimated_total_time if estimated_total_time != '' else '0 s'
    if status in ["cancelled", "completed"]:
@@ -604,16 +625,10 @@ async def restart_pending_forwads(bot, user):
     except KeyError:
         start = None
     sts.add(time=True, start_time=start)
-    sleep = 1 if _bot['is_bot'] else 10
     # userbot without custom caption/button can send batches with the label hidden
-    configs = await db.get_configs(user)
-    # userbot without custom caption/button sends batches with the label hidden;
-    # size 1 copies one file at a time, like the first version of the bot
-    batch = forward_tag or (not _bot['is_bot'] and not caption and not button
-                            and (configs.get('batch_size') or Config.BATCH_SIZE) > 1)
-    if not batch and not _bot['is_bot']:
-       sleep = configs.get('batch_delay') or Config.BATCH_DELAY
-    batch_size = start_timing(sts, configs, batch, sleep)
+    plain = not _bot['is_bot'] and not caption and not button
+    start_timing(user, sts, await db.get_configs(user))
+    sts.data[sts.id]['bot_copy'] = bool(_bot['is_bot'])
     #await msg_edit(m, "<code>Processing...</code>") 
     temp.IS_FRWD_CHAT.append(i.TO)
     temp.lock[user] = locked = True
@@ -635,6 +650,11 @@ async def restart_pending_forwads(bot, user):
                        return
                     return
                 await hold(user, m, sts)
+                # batch settings may have been changed while running
+                batch_size, batch = speed_now(user, sts, forward_tag, plain)
+                if MSG and (not batch or len(MSG) >= batch_size):
+                   await send_batch(user, client, MSG, m, sts, protect, not forward_tag)
+                   MSG = []
                 if pling %100 == 0: 
                    await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', 5, sts)
                 pling += 1
@@ -675,7 +695,10 @@ async def restart_pending_forwads(bot, user):
                    details = {"msg_id": message.id, "media": media(message), "caption": new_caption, 'button': button, "protect": protect}
                    await copy(user, client, details, m, sts)
                    sts.add('total_files')
-                   await wait_for(user, sleep)
+                   if _bot['is_bot']:
+                      await wait_for(user, 1)
+                   else:
+                      await pace(user)
           if MSG and not temp.CANCEL.get(user):
              await send_batch(user, client, MSG, m, sts, protect, not forward_tag)
           if temp.CANCEL.get(user):

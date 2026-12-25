@@ -18,6 +18,7 @@ class temp(object):
     lock = {}
     CANCEL = {}
     PAUSE = {}
+    LIVE = {}
     forwardings = 0
     BANNED_USERS = []
     IS_FRWD_CHAT = []
