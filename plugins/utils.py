@@ -1,6 +1,8 @@
 # Shadow XForward | 𝙇𝙤𝙧𝙙 𝙎𝙝𝙖𝙙𝙤𝙬
 # GitHub: https://github.com/Shadow100x
 
+import asyncio
+from pyrogram import Client, filters as tg_filters
 import time as tm
 from database import Db, db
 from .test import parse_buttons
@@ -58,3 +60,32 @@ class STS:
         return bot, configs['caption'], configs['forward_tag'], {'filters': filters,
                 'keywords': configs['keywords'], 'min_size': min, 'max_size': max, 'extensions': configs['extension'], 'skip_duplicate': duplicate, 'db_uri': configs['db_uri']}, configs['protect'], button
 
+
+# ---- bot.ask(): send a question and wait for the user's next message
+LISTENERS = {}
+
+async def ask(self, chat_id, text, filters=None, timeout=600, **kwargs):
+    await self.send_message(chat_id, text, **kwargs)
+    old = LISTENERS.pop(chat_id, None)
+    if old:
+        old[0].cancel()
+    future = asyncio.get_running_loop().create_future()
+    LISTENERS[chat_id] = (future, filters)
+    try:
+        return await asyncio.wait_for(future, timeout)
+    finally:
+        if LISTENERS.get(chat_id, (None,))[0] is future:
+            del LISTENERS[chat_id]
+
+Client.ask = ask
+
+@Client.on_message(tg_filters.private & tg_filters.incoming, group=-100)
+async def answer_listener(client, message):
+    entry = LISTENERS.get(message.chat.id)
+    if not entry:
+        return
+    future, wanted = entry
+    if future.done() or (wanted and not await wanted(client, message)):
+        return
+    future.set_result(message)
+    message.stop_propagation()

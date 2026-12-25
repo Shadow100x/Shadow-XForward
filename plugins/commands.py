@@ -1,6 +1,8 @@
 # Shadow XForward | 𝙇𝙤𝙧𝙙 𝙎𝙝𝙖𝙙𝙤𝙬
 # GitHub: https://github.com/Shadow100x
 
+from pyrogram.types import LinkPreviewOptions
+from pyrogram.enums import ButtonStyle
 import os
 import sys
 import asyncio 
@@ -23,10 +25,10 @@ main_buttons = [[
 ],[
     InlineKeyboardButton('💝 sᴜʙsᴄʀɪʙᴇ ᴍʏ ʏᴏᴜᴛᴜʙᴇ ᴄʜᴀɴɴᴇʟ', url='https://youtube.com/@cinephilesverse')
 ],[
-    InlineKeyboardButton('👨‍💻 ʜᴇʟᴘ', callback_data='help'),
+    InlineKeyboardButton('👨‍💻 ʜᴇʟᴘ', callback_data='help', style=ButtonStyle.PRIMARY),
     InlineKeyboardButton('💁 ᴀʙᴏᴜᴛ', callback_data='about')
 ],[
-    InlineKeyboardButton('⚙ sᴇᴛᴛɪɴɢs', callback_data='settings#main')
+    InlineKeyboardButton('⚙ sᴇᴛᴛɪɴɢs', callback_data='settings#main', style=ButtonStyle.PRIMARY)
 ]]
 
 @Client.on_message(filters.private & filters.command(['start']))
@@ -59,7 +61,7 @@ async def helpcb(bot, query):
         InlineKeyboardButton('🤔 ʜᴏᴡ ᴛᴏ ᴜsᴇ ᴍᴇ ❓', callback_data='how_to_use')
     ],[
         InlineKeyboardButton('Aʙᴏᴜᴛ ✨️', callback_data='about'),
-        InlineKeyboardButton('⚙ Sᴇᴛᴛɪɴɢs', callback_data='settings#main')
+        InlineKeyboardButton('⚙ Sᴇᴛᴛɪɴɢs', callback_data='settings#main', style=ButtonStyle.PRIMARY)
     ],[
         InlineKeyboardButton('• back', callback_data='back')
     ]]
@@ -73,7 +75,7 @@ async def how_to_use(bot, query):
     await query.message.edit_text(
         text=Script.HOW_USE_TXT,
         reply_markup=reply_markup,
-        disable_web_page_preview=True
+        link_preview_options=LinkPreviewOptions(is_disabled=True)
     )
 
 @Client.on_callback_query(filters.regex(r'^back'))
@@ -93,7 +95,7 @@ async def about(bot, query):
     await query.message.edit_text(
         text=Script.ABOUT_TXT,
         reply_markup=reply_markup,
-        disable_web_page_preview=True
+        link_preview_options=LinkPreviewOptions(is_disabled=True)
     )
 
 @Client.on_callback_query(filters.regex(r'^status'))
@@ -109,7 +111,7 @@ async def status(bot, query):
     await query.message.edit_text(
         text=Script.STATUS_TXT.format(upt, users_count, bots_count, forwardings),
         reply_markup=reply_markup,
-        disable_web_page_preview=True,
+        link_preview_options=LinkPreviewOptions(is_disabled=True),
     )
 
 @Client.on_callback_query(filters.regex(r'^systm_sts'))
@@ -136,7 +138,7 @@ async def sys_status(bot, query):
     await query.message.edit_text(
         text,
         reply_markup=reply_markup,
-        disable_web_page_preview=True,
+        link_preview_options=LinkPreviewOptions(is_disabled=True),
     )
 
 async def get_bot_uptime(start_time):

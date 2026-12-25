@@ -1,6 +1,8 @@
 # Shadow XForward | 𝙇𝙤𝙧𝙙 𝙎𝙝𝙖𝙙𝙤𝙬
 # GitHub: https://github.com/Shadow100x
 
+from pyrogram.types import LinkPreviewOptions
+from pyrogram.enums import ButtonStyle
 import os
 import sys 
 import math
@@ -257,7 +259,7 @@ async def forward(user, bot, msg, m, sts, protect, hide_tag=False):
                chat_id=sts.get('TO'),
                from_chat_id=sts.get('FROM'),
                protect_content=protect,
-               drop_author=hide_tag,
+               hide_sender_name=hide_tag,
                message_ids=msg)
          return
       except FloodWait as e:
@@ -330,19 +332,19 @@ async def edit(user, msg, title, status, sts):
    progress = "●{0}{1}".format(
        ''.join(["●" for i in range(math.floor(int(percentage) / 4))]),
        ''.join(["○" for i in range(24 - math.floor(int(percentage) / 4))]))
-   button =  [[InlineKeyboardButton(progress, f'fwrdstatus#{status}#{estimated_total_time}#{percentage}#{i.id}')]]
+   button =  [[InlineKeyboardButton(progress, callback_data=f'fwrdstatus#{status}#{estimated_total_time}#{percentage}#{i.id}', style=ButtonStyle.PRIMARY)]]
    estimated_total_time = TimeFormatter(milliseconds=estimated_total_time)
    estimated_total_time = estimated_total_time if estimated_total_time != '' else '0 s'
    if status in ["cancelled", "completed"]:
-      button.append([InlineKeyboardButton('• ᴄᴏᴍᴘʟᴇᴛᴇᴅ ​•', url='https://t.me/CineVerseSearch')])
+      button.append([InlineKeyboardButton('• ᴄᴏᴍᴘʟᴇᴛᴇᴅ ​•', url='https://t.me/CineVerseSearch', style=ButtonStyle.SUCCESS)])
    else:
       button.append(control_row(user))
    await msg_edit(msg, text, InlineKeyboardMarkup(button))
 
 def control_row(user):
-   toggle = (InlineKeyboardButton('▶️ ʀᴇsᴜᴍᴇ', 'resume_frwd') if temp.PAUSE.get(user)
-             else InlineKeyboardButton('⏸ ᴘᴀᴜsᴇ', 'pause_frwd'))
-   return [toggle, InlineKeyboardButton('✖️ ᴄᴀɴᴄᴇʟ', 'terminate_frwd')]
+   toggle = (InlineKeyboardButton('▶️ ʀᴇsᴜᴍᴇ', callback_data='resume_frwd', style=ButtonStyle.SUCCESS) if temp.PAUSE.get(user)
+             else InlineKeyboardButton('⏸ ᴘᴀᴜsᴇ', callback_data='pause_frwd', style=ButtonStyle.PRIMARY))
+   return [toggle, InlineKeyboardButton('✖️ ᴄᴀɴᴄᴇʟ', callback_data='terminate_frwd', style=ButtonStyle.DANGER)]
 
 async def set_pause(user, paused):
    """Returns False when there is no running task."""
@@ -471,7 +473,7 @@ def TimeFormatter(milliseconds: int) -> str:
     return tmp[:-2]
 
 def retry_btn(id):
-    return InlineKeyboardMarkup([[InlineKeyboardButton('♻️ RETRY ♻️', f"start_public_{id}")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton('♻️ RETRY ♻️', callback_data=f"start_public_{id}", style=ButtonStyle.SUCCESS)]])
 
 @Client.on_callback_query(filters.regex(r'^terminate_frwd$'))
 async def terminate_frwding(bot, m):
@@ -515,7 +517,7 @@ async def stop_forward(client, message):
     mst = await db.get_forward_details(user_id)
     msg = await client.get_messages(user_id, mst['msg_id'])
     link = f"tg://openmessage?user_id={6648261085}&message_id={mst['msg_id']}"
-    await sts.edit(f"<b>Successfully cancelled.</b>", disable_web_page_preview=True)
+    await sts.edit(f"<b>Successfully cancelled.</b>", link_preview_options=LinkPreviewOptions(is_disabled=True))
 
 async def restart_pending_forwads(bot, user):
     user = user['user_id']

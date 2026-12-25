@@ -1,6 +1,8 @@
 # Shadow XForward | 𝙇𝙤𝙧𝙙 𝙎𝙝𝙖𝙙𝙤𝙬
 # GitHub: https://github.com/Shadow100x
 
+from pyrogram.types import LinkPreviewOptions
+from pyrogram.enums import ButtonStyle
 import re
 import asyncio 
 from .utils import STS
@@ -78,13 +80,13 @@ async def run(bot, message):
         return
     forward_id = f"{user_id}-{skipno.id}"
     buttons = [[
-        InlineKeyboardButton('Yes', callback_data=f"start_public_{forward_id}"),
-        InlineKeyboardButton('No', callback_data="close_btn")
+        InlineKeyboardButton('Yes', callback_data=f"start_public_{forward_id}", style=ButtonStyle.SUCCESS),
+        InlineKeyboardButton('No', callback_data="close_btn", style=ButtonStyle.DANGER)
     ]]
     reply_markup = InlineKeyboardMarkup(buttons)
     await message.reply_text(
         text=Script.DOUBLE_CHECK.format(botname=_bot['name'], botuname=_bot['username'], from_chat=title, to_chat=to_title, skip=skipno.text),
-        disable_web_page_preview=True,
+        link_preview_options=LinkPreviewOptions(is_disabled=True),
         reply_markup=reply_markup
     )
     STS(forward_id).store(chat_id, toid, int(skipno.text), int(last_msg_id))

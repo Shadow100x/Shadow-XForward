@@ -5,7 +5,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.10-4B0082?style=for-the-badge&logo=python&logoColor=white" alt="Python"><br>
-  <img src="https://img.shields.io/badge/Pyrofork-MTProto-6A0DAD?style=for-the-badge&logo=telegram&logoColor=white" alt="Pyrofork"><br>
+  <img src="https://img.shields.io/badge/Kurigram-MTProto-6A0DAD?style=for-the-badge&logo=telegram&logoColor=white" alt="Kurigram"><br>
   <img src="https://img.shields.io/badge/Docker-Ready-9D174D?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"><br>
   <img src="https://img.shields.io/badge/MongoDB-Database-0F766E?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB"><br>
   <img src="https://img.shields.io/badge/License-MIT-B45309?style=for-the-badge" alt="License">

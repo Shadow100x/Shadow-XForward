@@ -1,6 +1,7 @@
 # Shadow XForward | 𝙇𝙤𝙧𝙙 𝙎𝙝𝙖𝙙𝙤𝙬
 # GitHub: https://github.com/Shadow100x
 
+from pyrogram.enums import ButtonStyle
 import re, asyncio
 from database import Db, db
 from config import temp
@@ -20,7 +21,7 @@ COMPLETED_BTN = InlineKeyboardMarkup(
     InlineKeyboardButton('💠 ᴜᴘᴅᴀᴛᴇ ᴄʜᴀɴɴᴇʟ 💠', url='https://t.me/CineVerseUpdates10x')
   ]]
 )
-CANCEL_BTN = InlineKeyboardMarkup([[InlineKeyboardButton('✖️ ᴄᴀɴᴄᴇʟ', 'terminate_frwd')]])
+CANCEL_BTN = InlineKeyboardMarkup([[InlineKeyboardButton('✖️ ᴄᴀɴᴄᴇʟ', callback_data='terminate_frwd', style=ButtonStyle.DANGER)]])
 
 def encode_file_id(s: bytes) -> str:
     r = b""

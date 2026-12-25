@@ -67,7 +67,7 @@ class  Script(object):
 ║┣⪼🤖Uᴘᴅᴀᴛᴇs : [CineVerse Updates](https://t.me/CineVerseUpdates10x)
 ║┣⪼💬Sᴜᴘᴘᴏʀᴛ : [CineVerse Support](https://t.me/CineVerseSupport)
 ║┣⪼🗣️Lᴀɴɢᴜᴀɢᴇ : Pʏᴛʜᴏɴ 3
-║┣⪼📚Lɪʙʀᴀʀʏ : Pʏʀᴏғᴏʀᴋ
+║┣⪼📚Lɪʙʀᴀʀʏ : Kᴜʀɪɢʀᴀᴍ
 ║┣⪼🗄️Dᴀᴛᴀʙᴀsᴇ : MᴏɴɢᴏDB
 ║╰━━━━━━━━━━━━━━━➣
 ╚══════════════════❍⊱❁۪۪

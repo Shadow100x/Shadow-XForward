@@ -1,6 +1,8 @@
 # Shadow XForward | 𝙇𝙤𝙧𝙙 𝙎𝙝𝙖𝙙𝙤𝙬
 # GitHub: https://github.com/Shadow100x
 
+from pyrogram.types import LinkPreviewOptions
+from pyrogram.enums import ButtonStyle
 import asyncio 
 from database import Db, db
 from script import Script
@@ -42,13 +44,13 @@ async def settings_query(bot, query):
                          callback_data=f"settings#editbot")])
      else:
         buttons.append([InlineKeyboardButton('✚ Add bot ✚', 
-                         callback_data="settings#addbot")])
+                         callback_data="settings#addbot", style=ButtonStyle.SUCCESS)])
      if usr_bot is not None:
         buttons.append([InlineKeyboardButton(usr_bot['name'],
                          callback_data=f"settings#edituserbot")])
      else:
         buttons.append([InlineKeyboardButton('✚ Add Userbot ✚', 
-                         callback_data="settings#adduserbot")])
+                         callback_data="settings#adduserbot", style=ButtonStyle.SUCCESS)])
      buttons.append([InlineKeyboardButton('back', 
                       callback_data="settings#main")])
      await query.message.edit_text(
@@ -78,7 +80,7 @@ async def settings_query(bot, query):
         buttons.append([InlineKeyboardButton(f"{channel['title']}",
                          callback_data=f"settings#editchannels_{channel['chat_id']}")])
      buttons.append([InlineKeyboardButton('✚ Add Channel ✚', 
-                      callback_data="settings#addchannel")])
+                      callback_data="settings#addchannel", style=ButtonStyle.SUCCESS)])
      buttons.append([InlineKeyboardButton('back', 
                       callback_data="settings#main")])
      await query.message.edit_text( 
@@ -107,7 +109,7 @@ async def settings_query(bot, query):
   elif type=="editbot": 
      bot = await db.get_bot(user_id)
      TEXT = Script.BOT_DETAILS if bot['is_bot'] else Script.USER_DETAILS
-     buttons = [[InlineKeyboardButton('❌ Remove ❌', callback_data=f"settings#removebot")
+     buttons = [[InlineKeyboardButton('❌ Remove ❌', callback_data=f"settings#removebot", style=ButtonStyle.DANGER)
                ],
                [InlineKeyboardButton('back', callback_data="settings#bots")]]
      await query.message.edit_text(
@@ -117,7 +119,7 @@ async def settings_query(bot, query):
   elif type=="edituserbot": 
      bot = await db.get_userbot(user_id)
      TEXT = Script.USER_DETAILS
-     buttons = [[InlineKeyboardButton('❌ Remove ❌', callback_data=f"settings#removeuserbot")
+     buttons = [[InlineKeyboardButton('❌ Remove ❌', callback_data=f"settings#removeuserbot", style=ButtonStyle.DANGER)
                ],
                [InlineKeyboardButton('back', callback_data="settings#bots")]]
      await query.message.edit_text(
@@ -139,7 +141,7 @@ async def settings_query(bot, query):
   elif type.startswith("editchannels"): 
      chat_id = type.split('_')[1]
      chat = await db.get_channel_details(user_id, chat_id)
-     buttons = [[InlineKeyboardButton('❌ Remove ❌', callback_data=f"settings#removechannel_{chat_id}")
+     buttons = [[InlineKeyboardButton('❌ Remove ❌', callback_data=f"settings#removechannel_{chat_id}", style=ButtonStyle.DANGER)
                ],
                [InlineKeyboardButton('back', callback_data="settings#channels")]]
      await query.message.edit_text(
@@ -159,12 +161,12 @@ async def settings_query(bot, query):
      caption = data['caption']
      if caption is None:
         buttons.append([InlineKeyboardButton('✚ Add Caption ✚', 
-                      callback_data="settings#addcaption")])
+                      callback_data="settings#addcaption", style=ButtonStyle.SUCCESS)])
      else:
         buttons.append([InlineKeyboardButton('See Caption', 
                       callback_data="settings#seecaption")])
         buttons[-1].append(InlineKeyboardButton('🗑️ Delete Caption', 
-                      callback_data="settings#deletecaption"))
+                      callback_data="settings#deletecaption", style=ButtonStyle.DANGER))
      buttons.append([InlineKeyboardButton('back', 
                       callback_data="settings#main")])
      await query.message.edit_text(
@@ -211,12 +213,12 @@ async def settings_query(bot, query):
      button = (await get_configs(user_id))['button']
      if button is None:
         buttons.append([InlineKeyboardButton('✚ Add Button ✚', 
-                      callback_data="settings#addbutton")])
+                      callback_data="settings#addbutton", style=ButtonStyle.SUCCESS)])
      else:
         buttons.append([InlineKeyboardButton('👀 See Button', 
                       callback_data="settings#seebutton")])
         buttons[-1].append(InlineKeyboardButton('🗑️ Remove Button ', 
-                      callback_data="settings#deletebutton"))
+                      callback_data="settings#deletebutton", style=ButtonStyle.DANGER))
      buttons.append([InlineKeyboardButton('back', 
                       callback_data="settings#main")])
      await query.message.edit_text(
@@ -236,7 +238,7 @@ async def settings_query(bot, query):
   elif type=="seebutton":
       button = (await get_configs(user_id))['button']
       button = parse_buttons(button, markup=False)
-      button.append([InlineKeyboardButton("back", "settings#button")])
+      button.append([InlineKeyboardButton("back", callback_data="settings#button")])
       await query.message.edit_text(
          "**YOUR CUSTOM BUTTON**",
          reply_markup=InlineKeyboardMarkup(button))
@@ -252,12 +254,12 @@ async def settings_query(bot, query):
      db_uri = (await get_configs(user_id))['db_uri']
      if db_uri is None:
         buttons.append([InlineKeyboardButton('✚ Add MongoDB URL ', 
-                      callback_data="settings#addurl")])
+                      callback_data="settings#addurl", style=ButtonStyle.SUCCESS)])
      else:
         buttons.append([InlineKeyboardButton('👀 See URL', 
                       callback_data="settings#seeurl")])
         buttons[-1].append(InlineKeyboardButton('❌ Remove URL ', 
-                      callback_data="settings#deleteurl"))
+                      callback_data="settings#deleteurl", style=ButtonStyle.DANGER))
      buttons.append([InlineKeyboardButton('back', 
                       callback_data="settings#main")])
      await query.message.edit_text(
@@ -266,7 +268,7 @@ async def settings_query(bot, query):
 
   elif type=="addurl":
      await query.message.delete()
-     uri = await bot.ask(user_id, "<b>Please send your MongoDB URL.</b>\n\n<i>Get your MongoDB URL from [MongoDB](https://mongodb.com).</i>", disable_web_page_preview=True)
+     uri = await bot.ask(user_id, "<b>Please send your MongoDB URL.</b>\n\n<i>Get your MongoDB URL from [MongoDB](https://mongodb.com).</i>", link_preview_options=LinkPreviewOptions(is_disabled=True))
      if uri.text=="/cancel":
         return await uri.reply_text(
                   "<b>Process cancelled!</b>",
@@ -394,9 +396,9 @@ async def settings_query(bot, query):
           text += f"\n<code>-{ext}</code>"
     else:
        text += "**No extensions added yet.**"
-    btn.append([InlineKeyboardButton('✚ Add', 'settings#add_extension')])
-    btn.append([InlineKeyboardButton('Remove all', 'settings#rmve_all_extension')])
-    btn.append([InlineKeyboardButton('back', 'settings#extra')])
+    btn.append([InlineKeyboardButton('✚ Add', callback_data='settings#add_extension', style=ButtonStyle.SUCCESS)])
+    btn.append([InlineKeyboardButton('Remove all', callback_data='settings#rmve_all_extension', style=ButtonStyle.DANGER)])
+    btn.append([InlineKeyboardButton('back', callback_data='settings#extra')])
     await query.message.edit_text(
         text=f"<b><u>EXTENSIONS</u></b>\n\n**Files with these extensions will not be forwarded.**\n\n{text}",
         reply_markup=InlineKeyboardMarkup(btn))
@@ -440,9 +442,9 @@ async def settings_query(bot, query):
           text += f"\n<code>-{key}</code>"
     else:
        text += "**You haven't added any keywords yet.**"
-    btn.append([InlineKeyboardButton('✚ Add', 'settings#add_keyword')])
-    btn.append([InlineKeyboardButton('Remove all', 'settings#rmve_all_keyword')])
-    btn.append([InlineKeyboardButton('Back', 'settings#extra')])
+    btn.append([InlineKeyboardButton('✚ Add', callback_data='settings#add_keyword', style=ButtonStyle.SUCCESS)])
+    btn.append([InlineKeyboardButton('Remove all', callback_data='settings#rmve_all_keyword', style=ButtonStyle.DANGER)])
+    btn.append([InlineKeyboardButton('Back', callback_data='settings#extra')])
     await query.message.edit_text(
         text=f"<b><u>Keywords</u></b>\n\n**Only files with these keywords in their names will be forwarded.**\n\n{text}",
         reply_markup=InlineKeyboardMarkup(btn))
@@ -458,7 +460,7 @@ async def settings_query(bot, query):
     if type.startswith("setbatch"):
        await update_configs(user_id, 'batch_size', int(type.split('-')[1]))
     current = (await get_configs(user_id)).get('batch_size') or Config.BATCH_SIZE
-    sizes = [InlineKeyboardButton(f"{'✅ ' if n == current else ''}{n}", callback_data=f'settings#setbatch-{n}') for n in (1, 10, 25, 50, 75, 100)]
+    sizes = [InlineKeyboardButton(f"{'✅ ' if n == current else ''}{n}", callback_data=f'settings#setbatch-{n}', style=ButtonStyle.SUCCESS if n == current else ButtonStyle.DEFAULT) for n in (1, 10, 25, 50, 75, 100)]
     markup = InlineKeyboardMarkup([sizes[:3], sizes[3:], [InlineKeyboardButton('⫷ Bᴀᴄᴋ', callback_data='settings#main')]])
     try:
        await query.message.edit_text(
@@ -471,7 +473,7 @@ async def settings_query(bot, query):
     if type.startswith("setdelay"):
        await update_configs(user_id, 'batch_delay', int(type.split('-')[1]))
     current = (await get_configs(user_id)).get('batch_delay') or Config.BATCH_DELAY
-    delays = [InlineKeyboardButton(f"{'✅ ' if n == current else ''}{n}s", callback_data=f'settings#setdelay-{n}') for n in (3, 5, 10, 20, 30, 60)]
+    delays = [InlineKeyboardButton(f"{'✅ ' if n == current else ''}{n}s", callback_data=f'settings#setdelay-{n}', style=ButtonStyle.SUCCESS if n == current else ButtonStyle.DEFAULT) for n in (3, 5, 10, 20, 30, 60)]
     markup = InlineKeyboardMarkup([delays[:3], delays[3:], [InlineKeyboardButton('⫷ Bᴀᴄᴋ', callback_data='settings#main')]])
     try:
        await query.message.edit_text(
@@ -548,11 +550,11 @@ def extract_btn(datas):
          if i >= 3:
             i = 0
          if i == 0:
-            btn.append([InlineKeyboardButton(data, f'settings#alert_{data}')])
+            btn.append([InlineKeyboardButton(data, callback_data=f'settings#alert_{data}')])
             i += 1
             continue
          elif i > 0:
-            btn[-1].append(InlineKeyboardButton(data, f'settings#alert_{data}'))
+            btn[-1].append(InlineKeyboardButton(data, callback_data=f'settings#alert_{data}'))
             i += 1
     return btn 
 
@@ -633,32 +635,32 @@ async def filters_buttons(user_id):
        InlineKeyboardButton('🏷️ Forward tag',
                     callback_data=f'settings_#updatefilter-forward_tag-{filter["forward_tag"]}'),
        InlineKeyboardButton('✅' if filter['forward_tag'] else '❌',
-                    callback_data=f'settings#updatefilter-forward_tag-{filter["forward_tag"]}')
+                    callback_data=f'settings#updatefilter-forward_tag-{filter["forward_tag"]}', style=ButtonStyle.SUCCESS if filter['forward_tag'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('🖍️ Texts',
                     callback_data=f'settings_#updatefilter-text-{filters["text"]}'),
        InlineKeyboardButton('✅' if filters['text'] else '❌',
-                    callback_data=f'settings#updatefilter-text-{filters["text"]}')
+                    callback_data=f'settings#updatefilter-text-{filters["text"]}', style=ButtonStyle.SUCCESS if filters['text'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('📁 Documents',
                     callback_data=f'settings_#updatefilter-document-{filters["document"]}'),
        InlineKeyboardButton('✅' if filters['document'] else '❌',
-                    callback_data=f'settings#updatefilter-document-{filters["document"]}')
+                    callback_data=f'settings#updatefilter-document-{filters["document"]}', style=ButtonStyle.SUCCESS if filters['document'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('🎞️ Videos',
                     callback_data=f'settings_#updatefilter-video-{filters["video"]}'),
        InlineKeyboardButton('✅' if filters['video'] else '❌',
-                    callback_data=f'settings#updatefilter-video-{filters["video"]}')
+                    callback_data=f'settings#updatefilter-video-{filters["video"]}', style=ButtonStyle.SUCCESS if filters['video'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('📷 Photos',
                     callback_data=f'settings_#updatefilter-photo-{filters["photo"]}'),
        InlineKeyboardButton('✅' if filters['photo'] else '❌',
-                    callback_data=f'settings#updatefilter-photo-{filters["photo"]}')
+                    callback_data=f'settings#updatefilter-photo-{filters["photo"]}', style=ButtonStyle.SUCCESS if filters['photo'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('🎧 Audios',
                     callback_data=f'settings_#updatefilter-audio-{filters["audio"]}'),
        InlineKeyboardButton('✅' if filters['audio'] else '❌',
-                    callback_data=f'settings#updatefilter-audio-{filters["audio"]}')
+                    callback_data=f'settings#updatefilter-audio-{filters["audio"]}', style=ButtonStyle.SUCCESS if filters['audio'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('⫷ back',
                     callback_data="settings#main"),
@@ -675,32 +677,32 @@ async def next_filters_buttons(user_id):
        InlineKeyboardButton('🎤 Voices',
                     callback_data=f'settings_#updatefilter-voice-{filters["voice"]}'),
        InlineKeyboardButton('✅' if filters['voice'] else '❌',
-                    callback_data=f'settings#updatefilter-voice-{filters["voice"]}')
+                    callback_data=f'settings#updatefilter-voice-{filters["voice"]}', style=ButtonStyle.SUCCESS if filters['voice'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('🎭 Animations',
                     callback_data=f'settings_#updatefilter-animation-{filters["animation"]}'),
        InlineKeyboardButton('✅' if filters['animation'] else '❌',
-                    callback_data=f'settings#updatefilter-animation-{filters["animation"]}')
+                    callback_data=f'settings#updatefilter-animation-{filters["animation"]}', style=ButtonStyle.SUCCESS if filters['animation'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('🃏 Stickers',
                     callback_data=f'settings_#updatefilter-sticker-{filters["sticker"]}'),
        InlineKeyboardButton('✅' if filters['sticker'] else '❌',
-                    callback_data=f'settings#updatefilter-sticker-{filters["sticker"]}')
+                    callback_data=f'settings#updatefilter-sticker-{filters["sticker"]}', style=ButtonStyle.SUCCESS if filters['sticker'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('▶️ Skip duplicates',
                     callback_data=f'settings_#updatefilter-duplicate-{filter["duplicate"]}'),
        InlineKeyboardButton('✅' if filter['duplicate'] else '❌',
-                    callback_data=f'settings#updatefilter-duplicate-{filter["duplicate"]}')
+                    callback_data=f'settings#updatefilter-duplicate-{filter["duplicate"]}', style=ButtonStyle.SUCCESS if filter['duplicate'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('📊 Poll',
                     callback_data=f'settings_#updatefilter-poll-{filters["poll"]}'),
        InlineKeyboardButton('✅' if filters['poll'] else '❌',
-                    callback_data=f'settings#updatefilter-poll-{filters["poll"]}')
+                    callback_data=f'settings#updatefilter-poll-{filters["poll"]}', style=ButtonStyle.SUCCESS if filters['poll'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('🔒 Secure message',
                     callback_data=f'settings_#updatefilter-protect-{filter["protect"]}'),
        InlineKeyboardButton('✅' if filter['protect'] else '❌',
-                    callback_data=f'settings#updatefilter-protect-{filter["protect"]}')
+                    callback_data=f'settings#updatefilter-protect-{filter["protect"]}', style=ButtonStyle.SUCCESS if filter['protect'] else ButtonStyle.DANGER)
        ],[
        InlineKeyboardButton('⫷ back', 
                     callback_data="settings#filters"),
