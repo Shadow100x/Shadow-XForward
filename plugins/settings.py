@@ -7,6 +7,7 @@ import asyncio
 from database import Db, db
 from script import Script
 from config import Config, temp
+from .auto import refresh, forget_chat
 from pyrogram.errors import MessageNotModified
 from pyrogram import Client, filters
 from .test import get_configs, update_configs, CLIENT, parse_buttons
@@ -54,7 +55,7 @@ async def settings_query(bot, query):
      buttons.append([InlineKeyboardButton('Bᴀᴄᴋ', 
                       callback_data="settings#main")])
      await query.message.edit_text(
-       "<b><u>My Bots</u></b>\n\n<b>You can manage your bots here.</b>",
+       "<b><u>My Bots</u></b>\n\n<b>You can manage your bots here.\nTap a name to view or remove it.</b>",
        reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type=="addbot":
@@ -84,7 +85,7 @@ async def settings_query(bot, query):
      buttons.append([InlineKeyboardButton('Bᴀᴄᴋ', 
                       callback_data="settings#main")])
      await query.message.edit_text( 
-       "<b><u>My Channels</u></b>\n\n<b>You can manage your target chats here.</b>",
+       "<b><u>My Channels</u></b>\n\n<b>You can manage your target chats here.\nTap a name to view or remove it.</b>",
        reply_markup=InlineKeyboardMarkup(buttons))
 
   elif type=="addchannel":  
@@ -128,12 +129,14 @@ async def settings_query(bot, query):
      
   elif type=="removebot":
      await db.remove_bot(user_id)
+     await refresh(user_id)
      await query.message.edit_text(
         "<b>Successfully updated.</b>",
         reply_markup=InlineKeyboardMarkup(buttons))
      
   elif type=="removeuserbot":
      await db.remove_userbot(user_id)
+     await refresh(user_id)
      await query.message.edit_text(
         "<b>Successfully updated.</b>",
         reply_markup=InlineKeyboardMarkup(buttons))
@@ -151,6 +154,7 @@ async def settings_query(bot, query):
   elif type.startswith("removechannel"):
      chat_id = type.split('_')[1]
      await db.remove_channel(user_id, chat_id)
+     await forget_chat(user_id, chat_id)
      await query.message.edit_text(
         "<b>Successfully updated.</b>",
         reply_markup=InlineKeyboardMarkup(buttons))

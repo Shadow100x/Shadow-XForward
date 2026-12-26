@@ -11,6 +11,8 @@ class Db:
         self.col = self.db.users
         self.nfy = self.db.notify
         self.chl = self.db.channels 
+        self.src = self.db.sources
+        self.auto = self.db.auto
 
     def new_user(self, id, name):
         return dict(
@@ -158,6 +160,42 @@ class Db:
     async def get_user_channels(self, user_id: int):
        channels = self.chl.find({"user_id": int(user_id)})
        return [channel async for channel in channels]
+
+    async def add_source(self, user_id, chat_id, title, username):
+       if await self.get_source(user_id, chat_id):
+          return False
+       await self.src.insert_one({"user_id": int(user_id), "chat_id": int(chat_id), "title": title, "username": username})
+       return True
+
+    async def get_source(self, user_id, chat_id):
+       return await self.src.find_one({"user_id": int(user_id), "chat_id": int(chat_id)})
+
+    async def get_sources(self, user_id):
+       return [c async for c in self.src.find({"user_id": int(user_id)})]
+
+    async def remove_source(self, user_id, chat_id):
+       await self.src.delete_many({"user_id": int(user_id), "chat_id": int(chat_id)})
+
+    async def add_rule(self, bot_id, user_id, source, target):
+       rule = {"bot_id": bot_id, "user_id": user_id, "source": source, "target": target}
+       if not await self.auto.find_one(dict(rule)):
+          await self.auto.insert_one(rule)
+
+    async def get_rules(self, bot_id, user_id):
+       return [r async for r in self.auto.find({"bot_id": bot_id, "user_id": user_id})]
+
+    async def get_rule_users(self, bot_id):
+       return {r["user_id"] async for r in self.auto.find({"bot_id": bot_id})}
+
+    async def remove_rule(self, bot_id, user_id, source, target):
+       await self.auto.delete_many({"bot_id": bot_id, "user_id": user_id, "source": source, "target": target})
+
+    async def remove_rules_with(self, user_id, chat_id):
+       found = False
+       for side in ("source", "target"):
+          result = await self.auto.delete_many({"user_id": int(user_id), side: int(chat_id)})
+          found = found or result.deleted_count > 0
+       return found
 
     async def get_filters(self, user_id):
        filters = []

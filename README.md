@@ -50,6 +50,7 @@ docker run --env-file .env -p 8000:8000 shadow-xforward
 | `BOT_TOKEN` | Yes | Token from [@BotFather](https://t.me/BotFather) |
 | `BOT_OWNER` | Yes | Telegram user ID of the owner |
 | `DATABASE_URI` | Yes | MongoDB connection string |
+| `LOG_CHANNEL` | No | Channel ID for new-user logs (bot must be admin) |
 | `DATABASE_NAME` | No | Database name |
 
 ---
@@ -65,6 +66,14 @@ docker run --env-file .env -p 8000:8000 shadow-xforward
 | `/settings` | Configure your settings | Everyone |
 | `/pause` | Pause your ongoing task | Everyone |
 | `/resume` | Resume a paused task | Everyone |
+| `/settarget` | Add a target channel | Everyone |
+| `/targets` | See saved targets | Everyone |
+| `/deltarget` | Remove a target | Everyone |
+| `/setsource` | Add a source channel | Everyone |
+| `/sources` | See saved sources and forward | Everyone |
+| `/delsource` | Remove a source | Everyone |
+| `/autoforward` | Manage auto forward | Everyone |
+| `/stats` | View bot statistics | Everyone |
 | `/stop` | Stop your ongoing task | Everyone |
 | `/reset` | Reset your settings | Everyone |
 | `/restart` | Restart the server | Owner |

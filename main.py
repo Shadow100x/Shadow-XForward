@@ -7,6 +7,7 @@ from pyrogram import Client as Shadow, idle
 from typing import Union, Optional, AsyncGenerator
 from logging.handlers import RotatingFileHandler
 from plugins.regix import restart_forwards
+from plugins.auto import start_all
 
 if __name__ == "__main__":
     ShadowBot = Shadow(
@@ -59,6 +60,7 @@ if __name__ == "__main__":
     async def main():
         await ShadowBot.start()
         bot_info  = await ShadowBot.get_me()
+        auto = asyncio.create_task(start_all())
         await restart_forwards(ShadowBot)
         print("Bot Started.")
         await idle()

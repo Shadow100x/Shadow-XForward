@@ -9,7 +9,7 @@ import asyncio
 from database import Db, db
 from config import Config, temp
 from script import Script
-from pyrogram import Client, filters
+from pyrogram import Client, filters, enums
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, InputMediaDocument
 import psutil
 import time as time
@@ -36,11 +36,33 @@ async def start(client, message):
     user = message.from_user
     if not await db.is_user_exist(user.id):
         await db.add_user(user.id, user.first_name)
+        await log_new_user(client, user)
     reply_markup = InlineKeyboardMarkup(main_buttons)
     await client.send_message(
         chat_id=message.chat.id,
         reply_markup=reply_markup,
         text=Script.START_TXT.format(message.from_user.first_name))
+
+async def log_new_user(client, user):
+    if not Config.LOG_CHANNEL:
+        return
+    try:
+        await client.send_message(
+            Config.LOG_CHANNEL,
+            f"#NewUser\n\nIᴅ - {user.id}\nNᴀᴍᴇ - {user.first_name}",
+            parse_mode=enums.ParseMode.DISABLED)   # names are shown exactly as they are
+    except Exception as e:
+        print(f"Log channel error: {e}")
+
+@Client.on_message(filters.private & filters.command(['stats']))
+async def stats_command(client, message):
+    users_count, bots_count = await db.total_users_bots_count()
+    forwardings = await db.forwad_count()
+    upt = await get_bot_uptime(START_TIME)
+    buttons = [[InlineKeyboardButton('System Stats ✨️', callback_data='systm_sts')]]
+    await message.reply_text(
+        text=Script.STATUS_TXT.format(upt, users_count, bots_count, forwardings),
+        reply_markup=InlineKeyboardMarkup(buttons))
 
 @Client.on_message(filters.private & filters.command(['help']))
 async def help_command(client, message):

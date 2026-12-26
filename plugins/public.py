@@ -6,6 +6,7 @@ from pyrogram.enums import ButtonStyle
 import re
 import asyncio 
 from .utils import STS
+from .sources import show_latest
 from database import Db, db
 from config import temp 
 from script import Script
@@ -43,7 +44,12 @@ async def run(bot, message):
     else:
        toid = channels[0]['chat_id']
        to_title = channels[0]['title']
-    fromid = await bot.ask(message.chat.id, Script.FROM_MSG, reply_markup=ReplyKeyboardRemove())
+    saved = {s['title']: s['chat_id'] for s in await db.get_sources(user_id)}
+    keyboard = ReplyKeyboardMarkup([[KeyboardButton(title)] for title in saved], one_time_keyboard=True, resize_keyboard=True) if saved else ReplyKeyboardRemove()
+    fromid = await bot.ask(message.chat.id, Script.FROM_MSG, reply_markup=keyboard)
+    if fromid.text in saved:
+        await message.reply(f"<b>Source: {fromid.text}</b>", reply_markup=ReplyKeyboardRemove())
+        return await show_latest(bot, user_id, saved[fromid.text], toid)
     if fromid.text and fromid.text.startswith('/'):
         await message.reply(Script.CANCEL)
         return 

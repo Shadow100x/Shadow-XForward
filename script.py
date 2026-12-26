@@ -15,6 +15,14 @@ class  Script(object):
 ⏣ __/help - list all commands__
 ⏣ __/forward - forward messages__
 ⏣ __/settings - configure your settings__
+⏣ __/settarget - add a target channel__
+⏣ __/targets - see saved targets__
+⏣ __/deltarget - remove a target__
+⏣ __/setsource - add a source channel__
+⏣ __/sources - see saved sources and forward__
+⏣ __/delsource - remove a source__
+⏣ __/autoforward - manage auto forward__
+⏣ __/stats - view bot statistics__
 ⏣ __/unequify - delete duplicate media in chats__
 ⏣ __/pause - pause your ongoing task__
 ⏣ __/resume - resume a paused task__
@@ -42,6 +50,14 @@ class  Script(object):
 ⏣ __/help - list all commands__
 ⏣ __/forward - forward messages__
 ⏣ __/settings - configure your settings__
+⏣ __/settarget - add a target channel__
+⏣ __/targets - see saved targets__
+⏣ __/deltarget - remove a target__
+⏣ __/setsource - add a source channel__
+⏣ __/sources - see saved sources and forward__
+⏣ __/delsource - remove a source__
+⏣ __/autoforward - manage auto forward__
+⏣ __/stats - view bot statistics__
 ⏣ __/unequify - delete duplicate media in chats__
 ⏣ __/pause - pause your ongoing task__
 ⏣ __/resume - resume a paused task__
